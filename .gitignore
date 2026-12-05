@@ -9,3 +9,5 @@ contracts/cache/
 *.db
 *.db-wal
 *.db-shm
+.vercel
+.env*
