@@ -2,7 +2,6 @@ import Link from "next/link";
 import { REPO_URL } from "@/lib/site";
 import { Wordmark } from "./Logo";
 import NavMenu from "./NavMenu";
-import ThemeToggle from "./ThemeToggle";
 
 const LINKS = [
   { href: "/#how", label: "How it works" },
@@ -35,7 +34,6 @@ export default function SiteNav() {
           </li>
         </ul>
         <div className="nav-actions">
-          <ThemeToggle />
           <Link href="/docs" className="pill-btn primary nav-cta">
             Read the docs
           </Link>

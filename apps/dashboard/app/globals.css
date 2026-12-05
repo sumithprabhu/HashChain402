@@ -1,6 +1,5 @@
 /* =====================================================================================
-   Hashchain402 site styles. Tokens first; dark theme follows the OS unless the visitor
-   picks one with the toggle (data-theme on <html>).
+   Hashchain402 site styles. Tokens first. The site is dark-only: <html data-theme="dark">.
    ===================================================================================== */
 
 :root {
@@ -954,7 +953,7 @@ h2 em {
 .code pre {
   margin: 0;
   padding: 14px 16px;
-  overflow-x: auto;
+  overflow-x: hidden; /* code wraps instead of scrolling */
   font-family: var(--mono);
   font-size: 0.8rem;
   line-height: 1.65;
@@ -966,8 +965,9 @@ h2 em {
   border: 0;
   padding: 0;
   font-size: inherit;
-  overflow-wrap: normal;
-  white-space: pre;
+  white-space: pre-wrap; /* wrap long lines; keep indentation */
+  overflow-wrap: anywhere; /* break long hex values and URLs */
+  word-break: normal;
 }
 .tk-kw {
   color: #f7a14a;

@@ -13,21 +13,13 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f1e7" },
-    { media: "(prefers-color-scheme: dark)", color: "#14120f" },
-  ],
+  themeColor: "#14120f",
+  colorScheme: "dark",
 };
-
-// Applies the stored theme before first paint (no flash). Kept tiny and inline on purpose.
-const THEME_SCRIPT = `try{var t=localStorage.getItem("hc402-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-      </head>
+    <html lang="en" data-theme="dark">
       <body>
         <SiteNav />
         <div id="main">{children}</div>
