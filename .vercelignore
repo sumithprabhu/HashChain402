@@ -14,3 +14,6 @@ contracts/out
 contracts/cache
 contracts/lib
 spike/tachi/node_modules
+
+# Demo video sources
+video/

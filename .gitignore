@@ -11,3 +11,6 @@ contracts/cache/
 *.db-shm
 .vercel
 .env*
+
+# Personal recordings for the demo video (voice, webcam) — never commit
+video/assets/
