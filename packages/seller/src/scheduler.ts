@@ -115,6 +115,9 @@ export class ClaimScheduler {
         for (;;) {
           const row = this.o.store.get(channelId);
           if (!row || row.closed || row.lastIndex <= row.claimedIndex) return out;
+          // Policy-triggered claims stop once the policy is satisfied, so payments arriving
+          // while a claim is in flight do not cause a stream of tiny claims. Manual claims drain.
+          if (out.length > 0 && reason !== "manual" && !this.reason(row)) return out;
           if (this.nowSec() >= row.expiry) throw new Error(`channel ${channelId} expired with ${row.lastIndex - row.claimedIndex} units unclaimed`);
           const { target, value, steps } = this.chunk(row);
           const { txHash } = await this.o.adapter.claim(row.channelId, value, steps);

@@ -211,6 +211,23 @@ test("scheduler claims at the threshold, near max steps, and before expiry", asy
   assert.equal(s.mem.read(s.channelId)!.claimedUnits, 7);
 });
 
+test("payments arriving during an in-flight claim do not trigger a stream of tiny claims", async () => {
+  const s = setup({ maxUnits: 50, policy: { thresholdUnits: 10 } });
+  const realClaim = s.adapter.claim.bind(s.adapter);
+  s.adapter.claim = async (...a) => {
+    await new Promise((r) => setTimeout(r, 20)); // a slow chain
+    return realClaim(...a);
+  };
+  for (let i = 1; i <= 25; i++) {
+    assert.equal((await s.pay(i)).status, 200);
+    await new Promise((r) => setTimeout(r, 5)); // steady trickle of calls
+  }
+  await s.scheduler.idle();
+  const steps = s.store.claims().map((c) => c.steps);
+  assert.ok(steps.every((k) => k >= 10), `claims ${steps}`);
+  assert.ok(steps.length <= 2, `claims ${steps}`);
+});
+
 test("scheduler close settles and refunds the buyer", async () => {
   const s = setup({ maxUnits: 10 });
   for (let i = 1; i <= 3; i++) await s.pay(i);

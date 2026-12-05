@@ -1,0 +1,17 @@
+{
+  "name": "@hashchain402/local-demo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "demo": "node --disable-warning=ExperimentalWarning --import tsx src/demo.ts"
+  },
+  "dependencies": {
+    "@hashchain402/buyer": "*",
+    "@hashchain402/core": "*",
+    "@hashchain402/protocol": "*",
+    "@hashchain402/seller": "*",
+    "hono": "^4.13.23",
+    "viem": "^2.58.10"
+  }
+}

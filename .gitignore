@@ -6,3 +6,6 @@ node_modules/
 *.local
 contracts/out/
 contracts/cache/
+*.db
+*.db-wal
+*.db-shm
