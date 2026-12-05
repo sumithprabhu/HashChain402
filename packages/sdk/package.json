@@ -1,0 +1,72 @@
+{
+  "name": "hashchain402",
+  "version": "0.1.0",
+  "description": "x402 `hashchain` payment scheme: AI agents pay per API call by revealing hash-chain preimages over a prepaid channel. Seller middleware (Hono), buyer client (paidFetch, delegation), PQVault helpers with a hash-based post-quantum owner key.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.13"
+  },
+  "keywords": ["x402", "payments", "micropayments", "hash-chain", "payment-channel", "ai-agents", "evm", "viem", "hono", "post-quantum", "wots"],
+  "files": ["dist", "README.md", "API.md", "LICENSE"],
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "hashchain402-source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./core": {
+      "hashchain402-source": "./src/core.ts",
+      "types": "./dist/core.d.ts",
+      "import": "./dist/core.js"
+    },
+    "./protocol": {
+      "hashchain402-source": "./src/protocol.ts",
+      "types": "./dist/protocol.d.ts",
+      "import": "./dist/protocol.js"
+    },
+    "./seller": {
+      "hashchain402-source": "./src/seller.ts",
+      "types": "./dist/seller.d.ts",
+      "import": "./dist/seller.js"
+    },
+    "./buyer": {
+      "hashchain402-source": "./src/buyer.ts",
+      "types": "./dist/buyer.d.ts",
+      "import": "./dist/buyer.js"
+    },
+    "./tachi": {
+      "hashchain402-source": "./src/tachi.ts",
+      "types": "./dist/tachi.d.ts",
+      "import": "./dist/tachi.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "prepack": "node scripts/build.mjs"
+  },
+  "peerDependencies": {
+    "viem": "^2.0.0",
+    "hono": "^4.0.0",
+    "@tachibtc/tachi-sdk-ts": "^0.3.0",
+    "@tachibtc/taurus-vault-core": ">=0.4.1",
+    "@noble/curves": "^1.9.0"
+  },
+  "peerDependenciesMeta": {
+    "hono": { "optional": true },
+    "@tachibtc/tachi-sdk-ts": { "optional": true },
+    "@tachibtc/taurus-vault-core": { "optional": true },
+    "@noble/curves": { "optional": true }
+  },
+  "devDependencies": {
+    "@hashchain402/buyer": "*",
+    "@hashchain402/core": "*",
+    "@hashchain402/protocol": "*",
+    "@hashchain402/seller": "*",
+    "@hashchain402/tachi": "*",
+    "esbuild": "^0.28.2"
+  }
+}

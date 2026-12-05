@@ -8,7 +8,8 @@
     "allowImportingTsExtensions": true,
     "noEmit": true,
     "skipLibCheck": true,
-    "types": ["node"]
+    "types": ["node"],
+    "customConditions": ["hashchain402-source"]
   },
   "include": ["packages/*/src", "packages/*/test", "examples/*/src"]
 }

@@ -1,5 +1,5 @@
 {
-  "name": "hashchain402",
+  "name": "hashchain402-monorepo",
   "private": true,
   "type": "module",
   "workspaces": [
@@ -8,7 +8,9 @@
     "packages/seller",
     "packages/buyer",
     "packages/tachi",
+    "packages/sdk",
     "examples/local-demo",
+    "examples/quickstart",
     "apps/dashboard"
   ],
   "scripts": {
@@ -17,7 +19,9 @@
     "typecheck": "tsc -p tsconfig.json",
     "demo": "node --disable-warning=ExperimentalWarning --import tsx examples/local-demo/src/demo.ts",
     "dashboard": "npm run dev -w @hashchain402/dashboard",
-    "demo:tachi": "node --disable-warning=ExperimentalWarning --import tsx examples/tachi-live/src/cli.ts"
+    "demo:tachi": "node --disable-warning=ExperimentalWarning --import tsx examples/tachi-live/src/cli.ts",
+    "quickstart": "node --disable-warning=ExperimentalWarning --conditions=hashchain402-source --import tsx examples/quickstart/src/quickstart.ts",
+    "build:sdk": "npm run build -w hashchain402"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

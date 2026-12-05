@@ -1,0 +1,14 @@
+{
+  "name": "@hashchain402/quickstart",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning --conditions=hashchain402-source --import tsx src/quickstart.ts"
+  },
+  "dependencies": {
+    "hashchain402": "*",
+    "hono": "^4.13.23",
+    "viem": "^2.58.10"
+  }
+}
