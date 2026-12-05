@@ -1,0 +1,16 @@
+# Never upload secrets (the Vercel CLI does not apply .gitignore)
+**/.key
+**/.evmkey
+**/.mnemonic
+**/.owner-seed
+**/.keys.json
+**/.env*
+**/*.db
+**/*.db-*
+# Not needed to build the website
+**/node_modules
+**/.next
+contracts/out
+contracts/cache
+contracts/lib
+spike/tachi/node_modules
