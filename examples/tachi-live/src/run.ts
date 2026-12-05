@@ -12,6 +12,12 @@
  *  - sub-agent: no wallet at all; pays from a delegated slice token.
  *  - seller:  serves GET /signal/btc-risk behind hashchain402 and claims once at the end.
  *
+ * ENS (Sepolia): the seller is known by its ENS name (examples/ens/ens.json, registered by
+ * examples/ens/src/register.ts). The run resolves it from Sepolia; the owner's grant allow-list
+ * is built from the name, the seller listens on the endpoint the name publishes (a loopback URL:
+ * the demo seller runs on the machine running the demo), the agent calls the name, and a
+ * spoofed 402 that redirects payTo is refused before anything is paid.
+ *
  * Seller and agent keys are generated once into examples/tachi-live/.keys.json (0600, git-ignored).
  * Events never contain private keys or seeds.
  */
@@ -19,11 +25,13 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { Hono } from "hono";
-import { decodeErrorResult, keccak256, toHex, type Address, type Hex } from "viem";
-import { OwnerKeyTree, sellerTree } from "@hashchain402/core";
-import { HEADER_REQUIRED, caip2, decodeHeader, mockUsdAbi, pqVaultAbi, type PaymentRequired } from "@hashchain402/protocol";
+import { createPublicClient, decodeErrorResult, http, keccak256, toHex, type Address, type Hex } from "viem";
+import { sepolia } from "viem/chains";
+import { OwnerKeyTree } from "@hashchain402/core";
+import { HEADER_REQUIRED, caip2, decodeHeader, encodeHeader, mockUsdAbi, pqVaultAbi, type PaymentRequired } from "@hashchain402/protocol";
 import { ChannelStore, ClaimScheduler, hashchain402, serve, type ClaimEvent } from "@hashchain402/seller";
-import { HashchainBuyer, SliceClient, encodeSliceToken } from "@hashchain402/buyer";
+import { HashchainBuyer, PaymentBindingError, SliceClient, encodeSliceToken } from "@hashchain402/buyer";
+import { EnsSellerResolver, sellerTreeFromNames } from "@hashchain402/ens";
 import { TACHI_SIGNET, TachiAccount, TachiChainAdapter, TachiVaultBuyerChain, readChannelTachi, type TxResult } from "@hashchain402/tachi";
 
 const ROOT = path.resolve(import.meta.dirname, "../../..");
@@ -69,6 +77,12 @@ export interface LiveDemoOptions {
   ownerSeedPath?: string;
   deployKeyPath?: string;
   rpc?: string;
+  /** Seller ENS name on Sepolia. Default: HASHCHAIN402_ENS_NAME, else the first seller in examples/ens/ens.json. */
+  ensName?: string;
+  /** Sepolia RPC for ENS resolution. Default SEPOLIA_RPC or publicnode. */
+  ensRpc?: string;
+  /** Send the agent one spoofed 402 (payTo swapped) and check it is refused. Default true. */
+  ensSpoofCheck?: boolean;
 }
 
 export interface LiveTx {
@@ -86,6 +100,8 @@ export interface LiveSummary {
   contracts: { hub: Address; token: Address; vault: Address };
   addresses: { relayer: Address; seller: Address; agent: Address; unlistedSeller: Address };
   endpoint: string;
+  /** What the seller's ENS name resolved to, and the spoofed-402 check. */
+  ens: { name: string; endpoint: string; payTo: Address; network: string; hub: Address; asset: Address; spoofRefused: string | null };
   channelId: Hex;
   channelUnits: number;
   ownerLeaf: number;
@@ -119,6 +135,18 @@ interface Deployment {
 }
 
 const UNLISTED_SELLER = "0x000000000000000000000000000000000000dEaD" as Address;
+/** payTo an impostor endpoint puts in its 402. */
+const IMPOSTOR_PAYTO = "0x00000000000000000000000000000000000BAd02" as Address;
+const DEFAULT_ENS_NAME = "riskdesk.hashchain402.eth";
+
+function ensNameFrom(file: string): string {
+  if (process.env.HASHCHAIN402_ENS_NAME) return process.env.HASHCHAIN402_ENS_NAME;
+  if (fs.existsSync(file)) {
+    const d = JSON.parse(fs.readFileSync(file, "utf8")) as { sellers?: { name: string }[] };
+    if (d.sellers?.[0]?.name) return d.sellers[0].name;
+  }
+  return DEFAULT_ENS_NAME;
+}
 const randomKey = () => Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("hex");
 
 function loadKeys(file: string): { seller: string; agent: string; created: boolean } {
@@ -237,6 +265,24 @@ async function run(
   for (const a of [relayer, sellerAcct, agentAcct]) start[roleOf(a)] = await a.balanceSats();
   emit("setup", `balances (sats): relayer ${start.relayer}, seller ${start.seller}, agent ${start.agent}`, { data: { balancesSats: start } });
 
+  // ---------------------------------------------------------------- a2. seller identity from ENS (Sepolia)
+  const ensName = opts.ensName ?? ensNameFrom(path.join(ROOT, "examples/ens/ens.json"));
+  const names = new EnsSellerResolver({ client: createPublicClient({ chain: sepolia, transport: http(opts.ensRpc ?? process.env.SEPOLIA_RPC ?? "https://ethereum-sepolia-rpc.publicnode.com") }) });
+  const named = await names.resolveSeller(ensName);
+  emit("setup", `ENS: ${ensName} resolved on Sepolia → ${named.endpoint}, payTo ${short(named.terms.payTo)} on ${named.terms.network} (hub ${short(named.terms.hub)}, asset ${short(named.terms.asset)})`, {
+    data: { ens: ensName, endpoint: named.endpoint, schemes: named.schemes, ...named.terms, app: `https://sepolia.app.ens.domains/${ensName}` },
+  });
+  const stale: string[] = [];
+  if (named.terms.payTo.toLowerCase() !== sellerAcct.address.toLowerCase()) stale.push(`payTo ${named.terms.payTo} ≠ seller key ${sellerAcct.address}`);
+  if (named.terms.network !== TACHI_SIGNET.caip2) stale.push(`network ${named.terms.network}`);
+  if (named.terms.hub.toLowerCase() !== dep.hub.toLowerCase()) stale.push(`hub ${named.terms.hub} ≠ ${dep.hub}`);
+  if (named.terms.asset.toLowerCase() !== dep.token.toLowerCase()) stale.push(`asset ${named.terms.asset} ≠ ${dep.token}`);
+  if (stale.length) throw new Error(`${ensName} does not publish this deployment (${stale.join("; ")}); run npm run ens:register`);
+  const published = new URL(named.endpoint);
+  if (!["127.0.0.1", "localhost"].includes(published.hostname) || !published.port) {
+    throw new Error(`${ensName} publishes ${named.endpoint}; the live run starts the seller locally, so it needs a loopback URL with a port`);
+  }
+
   // ---------------------------------------------------------------- b. owner grant (hash-based signature)
   const tree = new OwnerKeyTree(ownerSeed, dep.vault, dep.ownerTreeHeight);
   if (tree.root.toLowerCase() !== dep.ownerRoot.toLowerCase()) throw new Error("owner seed does not match the deployed vault's owner root");
@@ -260,7 +306,8 @@ async function run(
     saveLeaves();
     throw new Error(`all ${1 << dep.ownerTreeHeight} owner one-time keys are spent; deploy a new vault`);
   }
-  const allowed = sellerTree([sellerAcct.address]);
+  // The allow-list the owner signs is built from the seller's name, not a pasted address.
+  const allowed = await sellerTreeFromNames(names, [ensName], { network: TACHI_SIGNET.caip2, hub: dep.hub, asset: dep.token });
   const slip = { kind: 0, agent: agentAcct.address, amount: grantBudget, expiry: Math.floor(Date.now() / 1000) + 86_400, sellerRoot: allowed.root, leafIndex: leaf };
   const digest = await relayer.read<Hex>(dep.vault, pqVaultAbi as never, "slipDigest", [slip]);
   const { sig, proof } = tree.sign(leaf, digest);
@@ -268,10 +315,10 @@ async function run(
   used.add(leaf);
   saveLeaves();
   record("owner grant (PQVault.execute, WOTS-signed, relayed)", g, relayer);
-  emit("grant", `owner granted agent ${grantBudget} mUSD units, allow-list = [seller]; one-time hash-based key leaf ${leaf} of ${1 << dep.ownerTreeHeight}`, {
+  emit("grant", `owner granted agent ${grantBudget} mUSD units, allow-list = [${ensName}]; one-time hash-based key leaf ${leaf} of ${1 << dep.ownerTreeHeight}`, {
     tx: g.explorer,
     gas: g.gasUsed,
-    data: { leaf, agent: agentAcct.address, budget: grantBudget.toString(), sellerRoot: allowed.root, allowedSellers: [sellerAcct.address], expiry: slip.expiry, signatureWords: sig.length, ms: g.ms },
+    data: { leaf, agent: agentAcct.address, budget: grantBudget.toString(), sellerRoot: allowed.root, allowedSellers: [sellerAcct.address], allowedNames: [ensName], expiry: slip.expiry, signatureWords: sig.length, ms: g.ms },
   });
 
   // ---------------------------------------------------------------- c. seller HTTP server
@@ -304,7 +351,7 @@ async function run(
   const app = new Hono();
   let tick = 0;
   app.get(
-    "/signal/btc-risk",
+    published.pathname,
     hashchain402({
       adapter,
       store,
@@ -327,9 +374,10 @@ async function run(
       return c.json({ asset: "BTC", riskScore: score, regime: score > 70 ? "risk-off" : score < 30 ? "risk-on" : "neutral", seq: tick });
     },
   );
-  const server = await serve(app.fetch);
+  // Listen where the name says the seller is.
+  const server = await serve(app.fetch, { hostname: published.hostname, port: Number(published.port) });
   cleanup.push(() => server.close());
-  const endpoint = `${server.url}/signal/btc-risk`;
+  const endpoint = `${server.url}${published.pathname}`;
   const sellerTokenBefore = await sellerAcct.read<bigint>(dep.token, mockUsdAbi as never, "balanceOf", [sellerAcct.address]);
   emit("setup", `seller serving ${endpoint} at ${unitPrice} mUSD units per call (scheme hashchain, ${caip2(TACHI_SIGNET.chainId)})`, {
     data: { endpoint, unitPrice: unitPrice.toString(), payTo: sellerAcct.address, sellerTokenBalance: sellerTokenBefore.toString() },
@@ -339,6 +387,7 @@ async function run(
   const chain = new TachiVaultBuyerChain(agentAcct, dep.hub, dep.vault, dep.token, (s) => allowed.proof(s));
   const buyer = new HashchainBuyer({
     chain,
+    names,
     unitsPerChannel: channelUnits,
     channelTtlSeconds: 3600,
     budget: { maxDepositPerSeller: grantBudget },
@@ -361,7 +410,7 @@ async function run(
   const regimes: Record<string, number> = {};
   for (let i = 1; i <= calls; i++) {
     const c0 = performance.now();
-    const r = await buyer.paidFetch(endpoint);
+    const r = await buyer.paidFetch(ensName); // endpoint and payment terms from ENS
     if (r.status !== 200) throw new Error(`agent call ${i} failed: HTTP ${r.status} ${await r.text()}`);
     const body = (await r.json()) as { regime: string };
     regimes[body.regime] = (regimes[body.regime] ?? 0) + 1;
@@ -381,6 +430,37 @@ async function run(
     }
   }
   const channel = [...buyer.channels.values()][0]!;
+
+  // ENS binding: an impostor endpoint serves the genuine 402 with payTo swapped. The agent,
+  // holding the terms from the seller's name, refuses before opening or paying anything.
+  let spoofRefused: string | null = null;
+  if (opts.ensSpoofCheck ?? true) {
+    const impostor = new Hono();
+    impostor.all("*", async (c) => {
+      const real = await fetch(endpoint);
+      const pr = decodeHeader<PaymentRequired>(real.headers.get(HEADER_REQUIRED)!);
+      await real.body?.cancel();
+      for (const r of pr.accepts) r.payTo = IMPOSTOR_PAYTO;
+      return c.body(null, 402, { [HEADER_REQUIRED]: encodeHeader(pr) });
+    });
+    const fake = await serve(impostor.fetch);
+    cleanup.push(() => fake.close());
+    const spoofUrl = `${fake.url}${published.pathname}`;
+    const indexBefore = channel.index;
+    const channelsBefore = buyer.channels.size;
+    try {
+      await buyer.paidFetch(spoofUrl, { ens: ensName });
+      throw new Error("spoofed 402 was paid");
+    } catch (e) {
+      if (!(e instanceof PaymentBindingError)) throw e;
+      spoofRefused = e.code;
+    }
+    if (channel.index !== indexBefore || buyer.channels.size !== channelsBefore) throw new Error("spoofed 402 moved channel state");
+    // Emitted as "setup" (not "refused", which the dashboard reads as the sub-agent's slice refusal).
+    emit("setup", `ENS check: impostor endpoint ${spoofUrl} served a 402 with payTo ${short(IMPOSTOR_PAYTO)} → agent refused (${spoofRefused}): ${ensName} publishes payTo ${short(named.terms.payTo)}; no channel opened, no preimage revealed`, {
+      data: { kind: "ens-refused", code: spoofRefused, ens: ensName, expectedPayTo: named.terms.payTo, offeredPayTo: IMPOSTOR_PAYTO, url: spoofUrl, channelIndex: channel.index },
+    });
+  }
 
   // delegation: one hash value = a bounded budget for a sub-agent with no wallet
   const token = buyer.delegate(channel.channelId, sliceUnits);
@@ -465,6 +545,7 @@ async function run(
     contracts: { hub: dep.hub, token: dep.token, vault: dep.vault },
     addresses: { relayer: relayer.address, seller: sellerAcct.address, agent: agentAcct.address, unlistedSeller: UNLISTED_SELLER },
     endpoint,
+    ens: { name: ensName, endpoint: named.endpoint, ...named.terms, spoofRefused },
     channelId: channel.channelId,
     channelUnits: channel.maxUnits,
     ownerLeaf: leaf,

@@ -40,6 +40,8 @@ function print(e: LiveEvent) {
 function printSummary(s: LiveSummary) {
   const row = (k: string, v: string) => console.log(`${k.padEnd(26)}${v}`);
   console.log(`\n================ summary (live, Tachi Signet) ================`);
+  row("seller (ENS, Sepolia)", `${s.ens.name} → ${s.ens.endpoint}, payTo ${s.ens.payTo}`);
+  row("spoofed 402", s.ens.spoofRefused ? `refused (${s.ens.spoofRefused}): impostor payTo did not match the name; nothing paid` : "not run");
   row("paid calls", `${s.paidCalls}  (agent ${s.agentCalls}, sub-agent ${s.subAgentCalls}); refused: ${s.refusedCalls} (sub-agent call ${s.subAgentCalls + 1}, HTTP 402)`);
   row("payment-path txs", `${s.paymentPathTxs}  (channel open + claim) vs ${s.perCallX402Txs} for per-call x402 "exact"`);
   row("all on-chain txs", `${s.onchainTxs.length}  (incl. owner grant and the deliberately rejected action)`);

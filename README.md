@@ -81,13 +81,32 @@ Deployer: `0xc5567b4af3dfd4ce319bc548295bad17f1b7c819`. The smoke test also send
 
 | Step | Transaction | Gas on Tachi |
 |---|---|---|
-| Owner grant, WOTS leaf 1 of 64, relayed by a key with no authority | [tx](https://signet.tachibtcscan.com/tx/85050fc76c595835ffa1cf075cd2fbc4a126d11a4a330c536c5a5b416f1b6d6e) | 278,687 |
-| Agent's first call gets a 402; it opens a 120-unit channel through the vault | [tx](https://signet.tachibtcscan.com/tx/d5a831cae599909fd20f30ed23b78f054290e549e9e819f09a4d1d4f1e51cf2a) | 237,841 |
+| `riskdesk.hashchain402.eth` resolved on Sepolia: endpoint, payTo, hub, token (the seller listens there; the agent calls the name) | none (ENS read) | 0 |
+| Owner grant, WOTS leaf 2 of 64, relayed by a key with no authority; allow-list built from `riskdesk.hashchain402.eth` | [tx](https://signet.tachibtcscan.com/tx/ab90ba6c439e9407ca7fd51bb47fb3ae8c3938dc33eb0ed5256797c58917ce5b) | 224,599 |
+| Agent's first call gets a 402; it opens a 120-unit channel through the vault | [tx](https://signet.tachibtcscan.com/tx/355fff57cd69c2604bb24484eb977dcd4f12220f6b2a965cbdd31c2f395f8e40) | 220,729 |
 | 100 paid calls by the agent, 20 by a sub-agent from a slice token; sub-agent call 21 refused with 402 | none (off-chain) | 0 |
-| Rejected action: agent tries `openChannel` to a seller outside the allow-list; reverts `SellerNotAllowed` (broadcast on purpose, status 0) | [tx](https://signet.tachibtcscan.com/tx/51e98daedcf8808c882cf2a5dd142733804642ff1778fa25ea90214309045e24) | 28,409 |
-| Seller claims all 120 units in one transaction | [tx](https://signet.tachibtcscan.com/tx/fa2cba7643e43e4754268d89d650eed21c98f86ce720defad26b3a808ade9aa0) | 87,816 |
+| Impostor endpoint serves the seller's 402 with `payTo` swapped; agent refuses (`ens_payto_mismatch`), nothing opened or paid | none (off-chain) | 0 |
+| Rejected action: agent tries `openChannel` to a seller outside the allow-list; reverts `SellerNotAllowed` (broadcast on purpose, status 0) | [tx](https://signet.tachibtcscan.com/tx/22315f1fc1254e06c47e485c8a675bf03e999861f1681d83c486d2882ba70c46) | 28,397 |
+| Seller claims all 120 units in one transaction | [tx](https://signet.tachibtcscan.com/tx/d687dad825b7abce1f4e7ec8053fdcf601eab39c94e4784812c671e104f8e544) | 75,516 |
 
-Summary recorded by that run: 120 paid calls, 2 payment-path transactions (open, claim) instead of 120 for per-call x402, 634 sats of gas in total, about 1.3 ms per HTTP call on localhost.
+Summary recorded by that run: 120 paid calls, 2 payment-path transactions (open, claim) instead of 120 for per-call x402, 551 sats of gas in total, about 1.3 ms per HTTP call on localhost.
+
+## ENS: seller names bind payments
+
+An x402 402 response says who to pay. Anyone who can answer for an endpoint (a hijacked host, a spoofed DNS record, a proxy, a look-alike URL) can put their own `payTo` in it, and an agent that pays whatever 402 it receives pays them. Here the seller's ENS name is its payment identity:
+
+- **The seller publishes** under `riskdesk.hashchain402.eth` (ENSv2, Sepolia): `agent-endpoint[x402]` (ENSIP-26) = the paid endpoint; `x402-schemes` = `hashchain`; `x402-hashchain-hub` = CAIP-10 of the ChannelHub on Tachi Signet; `payment-preference` (ENSIP-31, ERC-7930) = the token on that chain; and `addr` for Tachi's coinType (ENSIP-11, `0x80000000 | 1413695561`) = payTo. Record layout: [`packages/ens/src/records.ts`](packages/ens/src/records.ts).
+- **The agent calls the name**: `buyer.paidFetch("riskdesk.hashchain402.eth")` resolves endpoint and terms from Sepolia (cached, 5 min TTL) and refuses, with `PaymentBindingError` `ens_payto_mismatch` (or `_network_` / `_hub_` / `_asset_`), any 402 that differs, before opening a channel or revealing a preimage.
+- **The owner approves names**: `sellerTreeFromNames(resolver, ["riskdesk.hashchain402.eth"])` builds the PQVault grant's seller allow-list root from what the names publish.
+
+The live Tachi run (`npm run demo:tachi`) does all three: it resolves the name on Sepolia, builds the grant allow-list from it, starts the seller where the name says, pays 100 calls by name, and sends the agent to an impostor endpoint whose 402 swaps `payTo`, which is refused (`ens_payto_mismatch`, nothing paid). The published endpoint is `http://127.0.0.1:4020/signal/btc-risk`: the demo seller only exists on the machine running the demo, and the name says so in `agent-context`; payTo, hub and token are the live Tachi deployment.
+
+```sh
+npm run ens:resolve      # print what a buyer resolves for riskdesk.hashchain402.eth on Sepolia
+npm run ens:register     # (re)register hashchain402.eth + riskdesk.hashchain402.eth and set records; idempotent
+```
+
+`ens:register` uses the key in `examples/ens/.key` (git-ignored) and writes `examples/ens/ens.json` (names, resolver, transactions). On ENSv2 Sepolia, `.eth` names are registered through `ETHRegistrar` (commit, 60 s, register) and paid in the registrar's test token (MockUSDC, open mint; 8 MockUSDC a year for 5+ characters; ETH is not accepted); subnames live in a `UserRegistry` set as the parent's subregistry; records sit on an owned `PermissionedResolver`.
 
 ## What the agent does on its own, and what is mocked
 
@@ -102,7 +121,7 @@ Requirements: Node 22.13+ (uses the built-in `node:sqlite`), Foundry (`forge`, `
 ```sh
 npm install
 (cd contracts && forge build)   # ABIs/bytecode into contracts/out (needed by the demo and Tachi scripts)
-npm test                        # 35 TypeScript tests (node --test): core, protocol, seller, buyer
+npm test                        # 47 TypeScript tests (node --test): core, protocol, seller, buyer, ens
 (cd contracts && forge test)    # 35 Foundry tests: 20 ChannelHub, 15 PQVault/WOTS
 npm run demo                    # spawns anvil on a free port, runs the demo, stops anvil
 # or against your own anvil:  anvil &  RPC_URL=http://127.0.0.1:8545 npm run demo
@@ -131,7 +150,7 @@ cd ../..
 npx tsx examples/tachi/deploy.ts          # key from TACHI_KEY or spike/tachi/.key
 # 3. Open a channel via the vault, pay 120 units off-chain, claim once, try a forged claim
 npx tsx examples/tachi/channel-smoke.ts   # writes examples/tachi/smoke-result.json
-# 4. Full live run: grant, HTTP payments, slice, rejected action, claim (writes examples/tachi-live/last-run.json)
+# 4. Full live run: ENS resolution, grant, HTTP payments, spoofed 402, slice, rejected action, claim (writes examples/tachi-live/last-run.json)
 npm run demo:tachi                         # options: -- --calls 50 --slice 10 --no-reject --json
 ```
 
@@ -147,11 +166,13 @@ The live run creates separate agent and seller keys in `examples/tachi-live/.key
 | `packages/protocol` | x402 v2 wire types and header codec, error codes, generated ABIs, viem channel reader, in-memory hub for tests |
 | `packages/seller` | `hashchain402()` Hono middleware, SQLite channel store, claim scheduler, `ChainAdapter` (viem) |
 | `packages/buyer` | `HashchainBuyer.paidFetch`, budget policy, `delegate()`, `SliceClient`, `reclaimExpired()`, direct and vault buyer chains |
+| `packages/ens` | Seller ENS records (ENSIP-26 endpoint, ENSIP-31 payment preference, ENSIP-11 payTo), `EnsSellerResolver` (cached), allow-list from names; shipped as `hashchain402/ens` |
 | `packages/sdk` | The publishable `hashchain402` npm package: bundles the packages above behind subpath exports; [API.md](packages/sdk/API.md) lists every export |
 | `packages/tachi` | Tachi account (Schnorr signing, VTXO gas, receipts), seller adapter and buyer chains for Tachi |
 | `examples/quickstart` | Minimal seller + agent using only `hashchain402/...` imports (`npm run quickstart`) |
 | `examples/local-demo` | End-to-end demo on anvil (`npm run demo`) |
 | `examples/tachi` | Tachi Signet deploy and smoke scripts, with their recorded results |
+| `examples/ens` | Sepolia ENSv2 scripts: `register.ts` (names + records), `resolve.ts`; `ens.json` records what was registered |
 | `examples/tachi-live` | Live run on Tachi Signet over HTTP with separate keys (`npm run demo:tachi`), with its recorded event log |
 | `spike/tachi` | First Tachi experiments and the signet BTC → Tachi funding pipeline |
 | `spec/` | x402 scheme spec (`hashchain`) and EVM binding |
@@ -190,7 +211,7 @@ Batching many calls into few transactions is not new; `batch-settlement` and MPP
 ## Prize tracks
 
 - **Tachi — Best Agentic App on Bitcoin:** targeted. Contracts deployed on Tachi Signet; a live run with separate agent, sub-agent and seller roles, a hash-signed spending grant, an on-chain rejected action and one settlement claim (links above); Tachi adapters in `packages/tachi`.
-- **ENS:** planned, not started. No ENS code in the repo.
+- **ENS — AI agents with ENSv2:** sellers are known by ENS names on Sepolia that publish their endpoint and payment terms; the agent refuses to pay a 402 that sends money anywhere else, and the owner's grant allow-list is built from names. See [ENS: seller names bind payments](#ens-seller-names-bind-payments).
 - **Hedera:** planned, not started. The viem adapter targets any standard EVM JSON-RPC, but nothing has been deployed to Hedera.
 
 ## AI usage
