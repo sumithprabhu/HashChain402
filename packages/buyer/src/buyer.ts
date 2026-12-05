@@ -28,6 +28,7 @@ import {
   type PaymentRequirements,
   type PaymentResponse,
 } from "@hashchain402/protocol";
+import { requireBinding, type NameResolver, type PaymentTerms } from "./binding.ts";
 import { tagFor, type BuyerChain } from "./chain.ts";
 import type { SliceToken } from "./slice.ts";
 
@@ -69,6 +70,20 @@ export type BuyerEvent =
 
 export class BudgetExceededError extends Error {}
 
+/** `paidFetch` init: a RequestInit plus the payment terms the seller must be paid under. */
+export interface PaidRequestInit extends RequestInit {
+  /**
+   * Seller name (e.g. an ENS name) to bind the payment to: resolved with `BuyerOptions.names`,
+   * and the 402 must match the terms it publishes. With a URL input, the URL is fetched as given.
+   */
+  ens?: string;
+  /** Explicit terms to bind to (instead of resolving a name). */
+  expect?: PaymentTerms;
+}
+
+/** A scheme-less "label.label" string: a name to resolve, not a URL. */
+export const looksLikeName = (s: string) => !s.includes("://") && /^[^\s/:?#]+\.[^\s/:?#]+$/.test(s);
+
 export interface BuyerOptions {
   chain: BuyerChain;
   budget?: BudgetPolicy;
@@ -81,6 +96,8 @@ export interface BuyerOptions {
   fetch?: typeof fetch;
   /** Optional JSON file to persist channel state (contains seeds: keep private, never commit). */
   statePath?: string;
+  /** Resolves seller names for `paidFetch(name)` / `{ ens: name }` (e.g. `EnsSellerResolver` from hashchain402/ens). */
+  names?: NameResolver;
   onEvent?: (e: BuyerEvent) => void;
 }
 
@@ -101,15 +118,38 @@ export class HashchainBuyer {
     }
   }
 
-  /** fetch() that pays 402 `hashchain` challenges from a channel, opening one if needed. */
-  paidFetch = async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
-    const send = (i?: RequestInit) => this.fetchImpl(input instanceof Request ? input.clone() : input, i);
+  /**
+   * fetch() that pays 402 `hashchain` challenges from a channel, opening one if needed.
+   *
+   * `input` may be a seller name ("riskdesk.example.eth"): the endpoint and payment terms are
+   * resolved with `names`, and a 402 whose payTo, network, hub or asset differ from the
+   * published terms throws `PaymentBindingError` before anything is paid. `init.ens` does the
+   * same check for a URL input; `init.expect` binds to explicit terms.
+   */
+  paidFetch = async (input: string | URL | Request, init?: PaidRequestInit): Promise<Response> => {
+    const { ens, expect, ...reqInit } = init ?? {};
+    let name = ens;
+    if (typeof input === "string" && looksLikeName(input)) name = input;
+    let terms = expect;
+    if (name) {
+      if (!this.o.names) throw new Error(`paidFetch(${name}): no name resolver configured (BuyerOptions.names)`);
+      const seller = await this.o.names.resolveSeller(name);
+      terms = seller.terms;
+      if (input === name) input = seller.endpoint;
+    }
+    init = reqInit;
+    const target = input;
+    const send = (i?: RequestInit) => this.fetchImpl(target instanceof Request ? target.clone() : target, i);
     const first = await send(init);
     const h = first.status === 402 ? first.headers.get(HEADER_REQUIRED) : null;
     if (!h) return first;
     const pr = decodeHeader<PaymentRequired>(h);
+    const bound = terms ? requireBinding(pr.accepts, terms, name) : undefined;
     const chain = this.o.chain;
-    const req = pickHashchain(pr, (r) => r.network === caip2(chain.chainId) && sameAddress(r.extra.hub, chain.hub) && (!chain.token || sameAddress(r.asset, chain.token)));
+    const req = pickHashchain(
+      pr,
+      (r) => (!bound || bound.includes(r)) && r.network === caip2(chain.chainId) && sameAddress(r.extra.hub, chain.hub) && (!chain.token || sameAddress(r.asset, chain.token)),
+    );
     if (!req) return first;
     const units = unitsFor(req);
 
