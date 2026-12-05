@@ -35,9 +35,39 @@ const log = (...a) => console.log(...a);
 const mnemonic = fs.readFileSync(".mnemonic", "utf8").trim();
 const evmSk = Buffer.from(fs.readFileSync(fs.existsSync(".evmkey") ? ".evmkey" : ".key", "utf8").trim(), "hex");
 const evmXOnly = Buffer.from(schnorr.getPublicKey(evmSk));
-const rpc = new BitcoinCoreRpcClient({ url: `${BASE}/` });
+// Tachi's shared Bitcoin node is often busy ("Scan already in progress"). Serve the two calls the
+// wallet needs (UTXO scan, broadcast) from a public Esplora indexer on the same signet chain;
+// everything else still goes to the Tachi node.
+const ESPLORA_URL = "https://mempool.space/signet/api";
+let watchAddrs = [];
+class EsploraBackedRpc extends BitcoinCoreRpcClient {
+  async call(method, params = []) {
+    if (method === "scantxoutset" && params[0] === "start") {
+      const tip = Number(await (await fetch(`${ESPLORA_URL}/blocks/tip/height`)).text());
+      const unspents = [];
+      for (const a of watchAddrs) {
+        const utxos = await (await fetch(`${ESPLORA_URL}/address/${a}/utxo`)).json();
+        for (const u of utxos) {
+          if (!u.status.confirmed) continue;
+          const tx = await (await fetch(`${ESPLORA_URL}/tx/${u.txid}`)).json();
+          unspents.push({ txid: u.txid, vout: u.vout, scriptPubKey: tx.vout[u.vout].scriptpubkey, desc: `addr(${a})`, amount: u.value / 1e8, height: u.status.block_height, coinbase: false });
+        }
+      }
+      return { success: true, height: tip, unspents, total_amount: unspents.reduce((s, u) => s + u.amount, 0) };
+    }
+    if (method === "sendrawtransaction") {
+      const r = await fetch(`${ESPLORA_URL}/tx`, { method: "POST", body: params[0] });
+      const t = await r.text();
+      if (!r.ok) throw new Error(`esplora broadcast failed: ${t}`);
+      return t;
+    }
+    return super.call(method, params);
+  }
+}
+const rpc = new EsploraBackedRpc({ url: `${BASE}/` });
 const agg = WalletAggregator.fromMnemonic(mnemonic, { network: "signet", rpc });
 const wallet = agg.addAccount({ addressType: "p2wpkh" });
+watchAddrs = [wallet.receiveAddress, wallet.changeAddress];
 
 // ---- 1. vault (deterministic; persisted params let us rebuild it without the validators fetch) ----
 let vault;
