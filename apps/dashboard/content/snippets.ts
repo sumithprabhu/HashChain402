@@ -8,7 +8,7 @@ export const INSTALL = `npm install hashchain402 viem hono`;
 
 /** Until then: build and pack the SDK from the repository, then install the tarball. */
 export const INSTALL_FROM_REPO = `
-git clone <repo-url> hashchain402 && cd hashchain402
+git clone https://github.com/sumithprabhu/HashChain402.git && cd HashChain402
 npm install
 cd packages/sdk && npm run build && npm pack   # writes hashchain402-0.1.0.tgz
 # in your project:

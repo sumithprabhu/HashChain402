@@ -8,8 +8,25 @@
   "engines": {
     "node": ">=22.13"
   },
-  "keywords": ["x402", "payments", "micropayments", "hash-chain", "payment-channel", "ai-agents", "evm", "viem", "hono", "post-quantum", "wots"],
-  "files": ["dist", "README.md", "API.md", "LICENSE"],
+  "keywords": [
+    "x402",
+    "payments",
+    "micropayments",
+    "hash-chain",
+    "payment-channel",
+    "ai-agents",
+    "evm",
+    "viem",
+    "hono",
+    "post-quantum",
+    "wots"
+  ],
+  "files": [
+    "dist",
+    "README.md",
+    "API.md",
+    "LICENSE"
+  ],
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
@@ -56,10 +73,18 @@
     "@noble/curves": "^1.9.0"
   },
   "peerDependenciesMeta": {
-    "hono": { "optional": true },
-    "@tachibtc/tachi-sdk-ts": { "optional": true },
-    "@tachibtc/taurus-vault-core": { "optional": true },
-    "@noble/curves": { "optional": true }
+    "hono": {
+      "optional": true
+    },
+    "@tachibtc/tachi-sdk-ts": {
+      "optional": true
+    },
+    "@tachibtc/taurus-vault-core": {
+      "optional": true
+    },
+    "@noble/curves": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@hashchain402/buyer": "*",
@@ -68,5 +93,14 @@
     "@hashchain402/seller": "*",
     "@hashchain402/tachi": "*",
     "esbuild": "^0.28.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sumithprabhu/HashChain402.git",
+    "directory": "packages/sdk"
+  },
+  "homepage": "https://github.com/sumithprabhu/HashChain402#readme",
+  "bugs": {
+    "url": "https://github.com/sumithprabhu/HashChain402/issues"
   }
 }

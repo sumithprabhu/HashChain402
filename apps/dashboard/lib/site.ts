@@ -1,7 +1,7 @@
 /** Site-wide constants. Safe to import from client and server components. */
 
 /** GitHub repository. Set NEXT_PUBLIC_REPO_URL at build time; the fallback is a placeholder until the repo is public. */
-export const REPO_URL = process.env.NEXT_PUBLIC_REPO_URL ?? "https://github.com/OWNER/hashchain402";
+export const REPO_URL = process.env.NEXT_PUBLIC_REPO_URL ?? "https://github.com/sumithprabhu/HashChain402";
 
 /** Link to a file or folder on the default branch. */
 export const repoFile = (p: string) => `${REPO_URL}/blob/main/${p}`;

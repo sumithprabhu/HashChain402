@@ -74,8 +74,8 @@ await sub.paidFetch("http://localhost:3000/quote"); // call 31 gets the seller's
 ## Docs
 
 - Full API reference: [API.md](./API.md) (shipped in this package)
-- Scheme spec: `spec/scheme_hashchain.md` and `spec/scheme_hashchain_evm.md` in the source repository
-- Design notes: `docs/DESIGN.md`; security notes: `SECURITY.md`
+- Scheme spec: [scheme_hashchain.md](https://github.com/sumithprabhu/HashChain402/blob/main/spec/scheme_hashchain.md) and [scheme_hashchain_evm.md](https://github.com/sumithprabhu/HashChain402/blob/main/spec/scheme_hashchain_evm.md)
+- Design notes: [DESIGN.md](https://github.com/sumithprabhu/HashChain402/blob/main/docs/DESIGN.md); security notes: [SECURITY.md](https://github.com/sumithprabhu/HashChain402/blob/main/SECURITY.md)
 - End-to-end examples: `examples/quickstart` (direct channel, 5 calls, one claim) and `examples/local-demo` (PQVault, delegation, reclaim)
 
 ## License
