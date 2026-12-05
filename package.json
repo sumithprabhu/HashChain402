@@ -1,0 +1,23 @@
+{
+  "name": "hashchain402",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/core",
+    "packages/protocol",
+    "packages/seller",
+    "packages/buyer",
+    "examples/local-demo"
+  ],
+  "scripts": {
+    "build:contracts": "cd contracts && forge build",
+    "test": "node --disable-warning=ExperimentalWarning --import tsx --test packages/core/test/*.test.ts packages/protocol/test/*.test.ts packages/seller/test/*.test.ts packages/buyer/test/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "demo": "node --disable-warning=ExperimentalWarning --import tsx examples/local-demo/src/demo.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

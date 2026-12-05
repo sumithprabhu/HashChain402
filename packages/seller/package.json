@@ -1,0 +1,16 @@
+{
+  "name": "@hashchain402/seller",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "src/index.ts",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "test": "node --disable-warning=ExperimentalWarning --import tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@hashchain402/core": "*",
+    "@hashchain402/protocol": "*",
+    "hono": "^4.13.23",
+    "viem": "^2.58.10"
+  }
+}
