@@ -1,0 +1,19 @@
+{
+  "name": "@hashchain402/tachi-live",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/run.ts",
+  "scripts": {
+    "demo": "node --disable-warning=ExperimentalWarning --import tsx src/cli.ts"
+  },
+  "dependencies": {
+    "@hashchain402/buyer": "*",
+    "@hashchain402/core": "*",
+    "@hashchain402/protocol": "*",
+    "@hashchain402/seller": "*",
+    "@hashchain402/tachi": "*",
+    "hono": "^4.13.23",
+    "viem": "^2.58.10"
+  }
+}

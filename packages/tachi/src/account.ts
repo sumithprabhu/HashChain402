@@ -33,7 +33,27 @@ export interface TxResult {
   gasUsed?: number;
   contractAddress?: Address;
   ms: number;
+  /** Receipt status: 1 success, 0 reverted (only returned, not thrown, for `force` writes). */
+  status?: 0 | 1;
+  /** Revert reason from the receipt, when status is 0. */
+  error?: string;
+  /** Revert payload from the receipt, when status is 0 (decode with viem's decodeErrorResult). */
+  returnData?: Hex;
 }
+
+export interface WriteOptions {
+  /**
+   * Skip the evmCall simulation and broadcast with `gasLimit` even if the call reverts.
+   * A reverted tx is still committed on Tachi (gas charged, nonce used), so it is visible on
+   * the explorer; the result then has status 0 instead of throwing.
+   */
+  force?: boolean;
+  /** Gas limit for a forced write. Default 300 000. */
+  gasLimit?: bigint;
+}
+
+/** Called after every committed EVM transaction of an account (success or forced revert). */
+export type TxListener = (r: TxResult & { kind: "deploy" | "call"; to?: Address; functionName?: string }) => void;
 
 export class TachiAccount {
   readonly client: TachiClient;
@@ -41,6 +61,8 @@ export class TachiAccount {
   readonly address: Address;
   private readonly sk: Uint8Array;
   private queue: Promise<unknown> = Promise.resolve();
+  /** Optional observer of committed transactions (e.g. to record gas per step). */
+  onTx?: TxListener;
 
   constructor(privateKeyHex: string, readonly rpc: string = TACHI_SIGNET.rpc) {
     this.sk = Uint8Array.from(Buffer.from(strip0x(privateKeyHex), "hex"));
@@ -96,12 +118,20 @@ export class TachiAccount {
   // ------------------------------------------------------------------ writes
 
   deploy(initCode: Hex): Promise<TxResult> {
-    return this.serial(() => this.sendTx("deploy", { initCode: strip0x(initCode) }, { from: this.address, data: initCode }));
+    return this.serial(async () => {
+      const r = await this.sendTx("deploy", { initCode: strip0x(initCode) }, { from: this.address, data: initCode });
+      this.onTx?.({ ...r, kind: "deploy" });
+      return r;
+    });
   }
 
-  write(to: Address, abi: Abi, functionName: string, args: readonly unknown[] = []): Promise<TxResult> {
+  write(to: Address, abi: Abi, functionName: string, args: readonly unknown[] = [], opts: WriteOptions = {}): Promise<TxResult> {
     const data = encodeFunctionData({ abi, functionName, args } as never);
-    return this.serial(() => this.sendTx("call", { to: strip0x(to), data: strip0x(data) }, { from: this.address, to, data }));
+    return this.serial(async () => {
+      const r = await this.sendTx("call", { to: strip0x(to), data: strip0x(data) }, { from: this.address, to, data }, opts);
+      this.onTx?.({ ...r, kind: "call", to, functionName });
+      return r;
+    });
   }
 
   /** Move sats on the Tachi ledger to another key (funds other agents' gas). */
@@ -141,10 +171,16 @@ export class TachiAccount {
     });
   }
 
-  private async sendTx(kind: "deploy" | "call", params: Record<string, string>, sim: { from: Address; to?: Address; data: Hex }): Promise<TxResult> {
-    const s = await this.client.evmCall(sim);
-    if (s.status !== undefined && s.status !== 1) throw new Error(`${kind} would revert: ${s.error ?? JSON.stringify(s)}`);
-    let gasLimit = BigInt(Math.ceil(s.gas_used * 1.2)) + 5000n;
+  private async sendTx(kind: "deploy" | "call", params: Record<string, string>, sim: { from: Address; to?: Address; data: Hex }, opts: WriteOptions = {}): Promise<TxResult> {
+    let gasLimit: bigint;
+    if (opts.force) {
+      gasLimit = opts.gasLimit ?? 300_000n;
+      if (gasLimit > MAX_GAS_PER_EVM_CALL) gasLimit = MAX_GAS_PER_EVM_CALL;
+    } else {
+      const s = await this.client.evmCall(sim);
+      if (s.status !== undefined && s.status !== 1) throw new Error(`${kind} would revert: ${s.error ?? JSON.stringify(s)}`);
+      gasLimit = BigInt(Math.ceil(s.gas_used * 1.2)) + 5000n;
+    }
     if (gasLimit > MAX_GAS_PER_EVM_CALL) gasLimit = MAX_GAS_PER_EVM_CALL;
 
     const fee = (gasLimit * GAS_PRICE + 999n) / 1000n;
@@ -166,8 +202,11 @@ export class TachiAccount {
       if (Date.now() - t0 > 180_000) throw new Error(`no receipt for ${hash} after 180s`);
       try {
         const r = await this.client.getEvmReceipt(hash);
+        if (r.status !== 1 && opts.force) {
+          return { hash, explorer: TACHI_SIGNET.explorerTx + hash, gasUsed: r.gas_used, ms: Date.now() - t0, status: 0, error: r.error, returnData: r.return_data ? ((r.return_data.startsWith("0x") ? r.return_data : `0x${r.return_data}`) as Hex) : undefined };
+        }
         if (r.status !== 1) throw Object.assign(new Error(`${kind} failed on-chain (status ${r.status}): ${r.error ?? ""} — gas was still charged`), { onchain: true });
-        return { hash, explorer: TACHI_SIGNET.explorerTx + hash, gasUsed: r.gas_used, contractAddress: r.contract_address as Address | undefined, ms: Date.now() - t0 };
+        return { hash, explorer: TACHI_SIGNET.explorerTx + hash, gasUsed: r.gas_used, contractAddress: r.contract_address as Address | undefined, ms: Date.now() - t0, status: 1 };
       } catch (e) {
         if ((e as { onchain?: boolean }).onchain) throw e;
         await sleep(1500);
