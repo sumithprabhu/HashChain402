@@ -1,0 +1,8 @@
+node_modules/
+.key
+.mnemonic
+.evmkey
+.env
+*.local
+contracts/out/
+contracts/cache/
