@@ -28,7 +28,7 @@ contract PQVault {
         Kind kind;
         address agent;        // Grant/Revoke: the agent; Withdraw: recipient
         uint256 amount;       // Grant: budget; Withdraw: amount
-        uint40 expiry;        // Grant: last moment the agent may open channels
+        uint40 expiry;        // every slip: deadline to execute it; Grant: also last moment the agent may use it
         bytes32 sellerRoot;   // Grant: Merkle root of allowed seller addresses
         uint32 leafIndex;     // which one-time key signed this slip
     }
@@ -59,6 +59,9 @@ contract PQVault {
     error GrantExpired();
     error OverBudget();
     error SellerNotAllowed();
+    error SlipExpired();
+    error ChannelOutlivesGrant();
+    error TransferFailed();
 
     constructor(bytes32 _ownerRoot, uint8 _treeHeight, ChannelHub _hub, IERC20Like _token) {
         ownerRoot = _ownerRoot;
@@ -89,6 +92,7 @@ contract PQVault {
         uint256 i = s.leafIndex;
         if (i >= (uint256(1) << treeHeight)) revert LeafOutOfRange();
         if (isLeafSpent(i)) revert LeafSpent();
+        if (block.timestamp > s.expiry) revert SlipExpired(); // a leaked, unexecuted slip goes stale
 
         bytes32 pk = WOTS.recoverPk(slipDigest(s), sig, leafKeyId(i));
         if (!_verifyLeaf(pk, i, proof)) revert BadSignature();
@@ -99,7 +103,7 @@ contract PQVault {
         } else if (s.kind == Kind.Revoke) {
             delete grants[s.agent];
         } else {
-            if (!token.transfer(s.agent, s.amount)) revert OverBudget();
+            if (!token.transfer(s.agent, s.amount)) revert TransferFailed();
         }
         emit SlipExecuted(s.leafIndex, s.kind, s.agent, s.amount);
     }
@@ -130,6 +134,7 @@ contract PQVault {
         Grant storage g = grants[msg.sender];
         if (g.expiry == 0) revert NoGrant();
         if (block.timestamp > g.expiry) revert GrantExpired();
+        if (expiry > g.expiry) revert ChannelOutlivesGrant(); // budget cannot be parked past the grant
         if (!_sellerAllowed(g.sellerRoot, seller, sellerProof)) revert SellerNotAllowed();
         uint256 deposit = uint256(unitPrice) * maxUnits;
         if (deposit > g.budget) revert OverBudget();

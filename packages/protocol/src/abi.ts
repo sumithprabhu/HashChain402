@@ -885,6 +885,11 @@ export const pqVaultAbi = [
   },
   {
     "type": "error",
+    "name": "ChannelOutlivesGrant",
+    "inputs": []
+  },
+  {
+    "type": "error",
     "name": "GrantExpired",
     "inputs": []
   },
@@ -911,6 +916,16 @@ export const pqVaultAbi = [
   {
     "type": "error",
     "name": "SellerNotAllowed",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "SlipExpired",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "TransferFailed",
     "inputs": []
   }
 ] as const;

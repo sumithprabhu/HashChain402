@@ -215,6 +215,22 @@ contract PQVaultTest is Test {
         assertEq(budget, 50_000);
     }
 
+    function test_RevertStaleSlip() public {
+        PQVault.Slip memory s = _slip(PQVault.Kind.Grant, agent, 50_000, 6);
+        bytes32[67] memory sig = wots.sign(OWNER_SEED, vault.leafKeyId(6), vault.slipDigest(s));
+        bytes32[] memory p = _proof(6);
+        vm.warp(block.timestamp + 2 days); // slip deadline was +1 day
+        vm.expectRevert(PQVault.SlipExpired.selector);
+        vault.execute(s, sig, p);
+    }
+
+    function test_RevertChannelOutlivesGrant() public {
+        _grant(50_000, 0); // grant ends at +1 day
+        vm.prank(agent);
+        vm.expectRevert(PQVault.ChannelOutlivesGrant.selector);
+        vault.openChannel(seller, 100, 1, bytes32(uint256(1)), uint40(block.timestamp + 2 days), bytes32(0), _sellerProof(seller));
+    }
+
     // ------------------------------------------------------------ WOTS unit checks
 
     function test_WotsDigitsChecksum() public pure {
