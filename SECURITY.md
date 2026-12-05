@@ -87,7 +87,7 @@ Gaps in these controls:
 
 ## Known limitations
 
-- **Not audited; testnet only.** Tests: 33 Foundry tests (including a 512-run fuzz of fund conservation) and 35 TypeScript tests, all passing at the time of writing. No formal review.
+- **Not audited; testnet only.** Tests: 35 Foundry tests (including a 512-run fuzz of fund conservation) and 35 TypeScript tests, all passing at the time of writing. No formal review.
 - **Post-quantum coverage is partial.** Per-call payments, their redemption and PQVault owner slips are hash-only. But every transaction on Tachi is Schnorr-signed and on other EVMs ECDSA-signed; the agent key that opens channels and the seller key that claims are classical. A quantum attacker who breaks the agent key can spend the remaining grant on allow-listed sellers; one who breaks the deployer/relayer key can block or reorder its transactions but cannot forge owner slips.
 - **WOTS keys are one-time.** The tree holds `2^h` decisions (64 on the Signet deployment, three used so far). When they run out, a new vault is needed. Off-chain leaf tracking is the owner's job (see above).
 - **Delivery is not proven.** The scheme proves payment only.

@@ -31,7 +31,7 @@ We do not claim human authorship of the code or documents beyond that direction 
 
 ## How AI output was checked
 
-- Contracts: 33 Foundry tests, including fuzzed fund conservation and gas measurements against Tachi's per-transaction cap.
+- Contracts: 35 Foundry tests, including fuzzed fund conservation and gas measurements against Tachi's per-transaction cap.
 - TypeScript: 35 tests covering the wire format, seller verification, the claim scheduler, the buyer SDK and delegation, plus a WOTS checksum vector shared with the Solidity tests and a local end-to-end script against anvil.
 - On-chain: the contracts were deployed to Tachi Signet and the payment path was run there; transaction links are in the README.
 

@@ -4,6 +4,17 @@ An x402 payment scheme in which an AI agent pays for each HTTP call by revealing
 
 Built for ETHGlobal "Agentic Markets" (December 2026). Design and research notes: [docs/DESIGN.md](docs/DESIGN.md). Scheme spec: [spec/scheme_hashchain.md](spec/scheme_hashchain.md), [spec/scheme_hashchain_evm.md](spec/scheme_hashchain_evm.md). Security note: [SECURITY.md](SECURITY.md). AI usage: [AI_USAGE.md](AI_USAGE.md).
 
+## What you get
+
+Hashchain402 is a protocol, delivered as an SDK and contracts. It is not a hosted service: a seller adds one middleware, an agent swaps `fetch` for `paidFetch`, and the contracts settle.
+
+| Layer | What it is | Where |
+|---|---|---|
+| Protocol | The `hashchain` x402 scheme, written in the x402 spec format | [spec/](spec/) |
+| Contracts | `ChannelHub` (hash-chain channels) and `PQVault` (budgets granted by a hash-based, post-quantum owner key), live on Tachi Signet | [contracts/](contracts/) |
+| SDK | npm package `hashchain402`: `hashchain402/seller` (middleware), `hashchain402/buyer` (`paidFetch`, `delegate`), `hashchain402/tachi`, `/core`, `/protocol`. Not on npm yet; build it from [packages/sdk](packages/sdk) | [packages/sdk/README.md](packages/sdk/README.md), [API.md](packages/sdk/API.md) |
+| Website | Landing page, live demo (`/demo`) and SDK docs (`/docs`) | [apps/dashboard](apps/dashboard) |
+
 ## The problem
 
 Agents make many small paid calls. Plain x402 `exact` settles every call on-chain. x402 `batch-settlement` and Stripe/Tempo MPP sessions fix that with a deposit and a signed voucher per call, settled in batches. That works, but:
@@ -92,9 +103,12 @@ Requirements: Node 22.13+ (uses the built-in `node:sqlite`), Foundry (`forge`, `
 npm install
 (cd contracts && forge build)   # ABIs/bytecode into contracts/out (needed by the demo and Tachi scripts)
 npm test                        # 35 TypeScript tests (node --test): core, protocol, seller, buyer
-(cd contracts && forge test)    # 33 Foundry tests: 20 ChannelHub, 13 PQVault/WOTS
+(cd contracts && forge test)    # 35 Foundry tests: 20 ChannelHub, 15 PQVault/WOTS
 npm run demo                    # spawns anvil on a free port, runs the demo, stops anvil
 # or against your own anvil:  anvil &  RPC_URL=http://127.0.0.1:8545 npm run demo
+npm run quickstart              # the SDK as a consumer uses it: seller + agent, 5 paid calls, one claim
+npm run dashboard               # website on http://localhost:3000 (home, /demo, /docs)
+npm run build:sdk               # build the hashchain402 package into packages/sdk/dist
 ```
 
 The local demo deploys the contracts on anvil, has the owner grant the agent a budget with a WOTS signature, serves a toy paid endpoint, makes 200 paid calls through one vault-opened channel, hands a 30-unit slice to a wallet-less sub-agent (call 31 is refused with a 402, a forged payment gets `invalid_hashchain_evm_bad_preimage`), lets the seller claim, and reclaims the rest after expiry. One run printed: 230 paid calls, 6 on-chain transactions (grant, open, 3 claims, reclaim), 0 signatures per payment.
@@ -133,7 +147,9 @@ The live run creates separate agent and seller keys in `examples/tachi-live/.key
 | `packages/protocol` | x402 v2 wire types and header codec, error codes, generated ABIs, viem channel reader, in-memory hub for tests |
 | `packages/seller` | `hashchain402()` Hono middleware, SQLite channel store, claim scheduler, `ChainAdapter` (viem) |
 | `packages/buyer` | `HashchainBuyer.paidFetch`, budget policy, `delegate()`, `SliceClient`, `reclaimExpired()`, direct and vault buyer chains |
+| `packages/sdk` | The publishable `hashchain402` npm package: bundles the packages above behind subpath exports; [API.md](packages/sdk/API.md) lists every export |
 | `packages/tachi` | Tachi account (Schnorr signing, VTXO gas, receipts), seller adapter and buyer chains for Tachi |
+| `examples/quickstart` | Minimal seller + agent using only `hashchain402/...` imports (`npm run quickstart`) |
 | `examples/local-demo` | End-to-end demo on anvil (`npm run demo`) |
 | `examples/tachi` | Tachi Signet deploy and smoke scripts, with their recorded results |
 | `examples/tachi-live` | Live run on Tachi Signet over HTTP with separate keys (`npm run demo:tachi`), with its recorded event log |
@@ -141,7 +157,7 @@ The live run creates separate agent and seller keys in `examples/tachi-live/.key
 | `spec/` | x402 scheme spec (`hashchain`) and EVM binding |
 | `docs/DESIGN.md` | Research, design and build plan written before the code |
 
-`apps/dashboard` is the demo page (Next.js). It replays the last real Tachi run from `examples/tachi-live/last-run.json` and lists the live contracts. Its **Run live on Tachi** button calls `/api/run`, which runs `runLiveDemo` against Tachi Signet and streams the events; it needs the Tachi keys (env vars `TACHI_KEY`, `TACHI_OWNER_SEED`, `TACHI_SELLER_KEY`, `TACHI_AGENT_KEY`, or the git-ignored key files), allows one run at a time with a 60 s cool-down, and falls back to replay when keys are missing. Run it with `npm run dashboard`.
+`apps/dashboard` is the website (Next.js): a landing page, SDK docs at `/docs`, and the demo at `/demo`. The demo replays the last real Tachi run from `examples/tachi-live/last-run.json` and lists the live contracts. Its **Run live on Tachi** button calls `/api/run`, which runs `runLiveDemo` against Tachi Signet and streams the events; it needs the Tachi keys (env vars `TACHI_KEY`, `TACHI_OWNER_SEED`, `TACHI_SELLER_KEY`, `TACHI_AGENT_KEY`, or the git-ignored key files), allows one run at a time with a 60 s cool-down, and falls back to replay when keys are missing. Run it with `npm run dashboard`.
 
 ## How it compares
 
@@ -195,3 +211,6 @@ Everything. The repository started empty; the first commit is dated 2026-12-05 a
 8. Tachi adapters, deploy to Tachi Signet, funding via a public signet indexer when Tachi's node scan was busy, and the on-chain smoke test.
 9. Live Tachi Signet run with separate keys over HTTP (`examples/tachi-live`).
 10. These documents (README, spec, security note, AI usage).
+11. `PQVault` fixes from review (slip deadlines, channels bounded by the grant) and a redeploy to Tachi Signet.
+12. The `hashchain402` npm package (`packages/sdk`), tested from a packed tarball in a separate project, and `examples/quickstart`.
+13. The website: landing page, `/demo`, and ten pages of SDK docs.
