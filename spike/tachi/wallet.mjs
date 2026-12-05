@@ -1,0 +1,10 @@
+import { WalletAggregator, BitcoinCoreRpcClient } from "@tachibtc/taurus-wallet-aggregator";
+import { generateMnemonic } from "@scure/bip39";
+import { wordlist } from "@scure/bip39/wordlists/english";
+import fs from "node:fs";
+if (!fs.existsSync(".mnemonic")) fs.writeFileSync(".mnemonic", generateMnemonic(wordlist, 128), { mode: 0o600 });
+const mnemonic = fs.readFileSync(".mnemonic", "utf8").trim();
+const rpc = new BitcoinCoreRpcClient({ url: "https://rpc-signet.tachibtc.com/" });
+const agg = WalletAggregator.fromMnemonic(mnemonic, { network: "signet", rpc });
+const w = agg.addAccount({ addressType: "p2wpkh" });
+console.log("FAUCET ADDRESS:", w.receiveAddress);

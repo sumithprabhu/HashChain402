@@ -1,0 +1,35 @@
+{
+  "vault": {
+    "address": "tb1ppjs7fl3ccpc8ns90a6xhtven2hk94jdjtxest355mgdu5uwt7vmqwwveav",
+    "output": "51200ca1e4fe38c07079c0afee8d75b33355ec5ac9b259b305c694da1bca71cbf336",
+    "nodePubkeys": [
+      "020843f55041ebd5b7384ec7960ab54ac88024f89b39a65e1a70d881a2773750dd",
+      "026295fdf0ee0982b5261034f4782cc66e881b45f427a265c3c725645e2e30f36c",
+      "02b1c11a043ce1ead46c535070cbe58c3e9b9071d57daf46c90bec773f8921331d",
+      "02ea8aa85abadb05c580a96aa9969a717e583b467d05e5f54f6de9b851fbe90674",
+      "032ab31baa0e82aeeecb2bd3b0224b7a8963df5c743dbf64bb8b3da393162f25e6",
+      "0373439384357f3237804b3fdd395a2813cc8e5b037f7f0523ec2ce0df6d458033",
+      "03948e735a9c38b585adcccbf13fbc11b9a577ea3930d363f8d57a54630092eef7"
+    ],
+    "csvBlocks": 1008,
+    "userKey": {
+      "compressedHex": "024ce868aba85f59aae280b70faa767def10b7b840ab21d33dfd9284428ff5dd33",
+      "xOnly": "4ce868aba85f59aae280b70faa767def10b7b840ab21d33dfd9284428ff5dd33",
+      "descriptor": {
+        "version": 1,
+        "scheme": "bip84-p2wpkh",
+        "purpose": 84,
+        "coinType": 1,
+        "network": "signet",
+        "account": 0,
+        "change": false,
+        "index": 0,
+        "path": "m/84'/1'/0'/0/0",
+        "publicKey": "024ce868aba85f59aae280b70faa767def10b7b840ab21d33dfd9284428ff5dd33",
+        "masterFingerprint": "a298fedc",
+        "address": "tb1qucj66wv8zyy25r54d3cg67ydtpt57ulxm2g5ls",
+        "addressType": "p2wpkh"
+      }
+    }
+  }
+}
