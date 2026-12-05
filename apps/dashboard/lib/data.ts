@@ -76,3 +76,54 @@ export function loadRunSummary(): RunSummary | undefined {
   if (!raw || typeof raw !== "object" || !raw.summary || typeof raw.summary.paidCalls !== "number") return undefined;
   return { ...raw.summary, started: raw.started };
 }
+
+/** A 402 offer the demo seller served, rebuilt from the recorded run (for the ENS binding check on /demo). */
+export interface RecordedOffer {
+  /** The hashchain PaymentRequirements the seller's 402 carried in the recorded run. */
+  genuine: {
+    scheme: "hashchain";
+    network: string;
+    amount: string;
+    asset: `0x${string}`;
+    payTo: `0x${string}`;
+    maxTimeoutSeconds: number;
+    extra: { hub: `0x${string}`; unitPrice: string; minUnits: number; hash: "keccak256-tagged-v1"; paymentFlow: string };
+  };
+  /** payTo the impostor endpoint put in its 402 in the same run. */
+  impostorPayTo: `0x${string}`;
+  endpoint: string;
+  ensName?: string;
+  recorded?: string;
+  source: string;
+}
+
+/**
+ * The seller's real 402 offer, from examples/tachi-live/last-run.json: network, hub and token from the
+ * run summary, payTo and unit price from the seller's "serving" event, the impostor payTo from the
+ * spoofed-402 event. maxTimeoutSeconds and minUnits are the seller middleware defaults the run used.
+ */
+export function loadRecordedOffer(): RecordedOffer | undefined {
+  const raw = readJson(LAST_RUN) as { started?: string; summary?: { network?: string; contracts?: { hub?: string; token?: string }; ens?: { name?: string } }; events?: unknown[] } | undefined;
+  if (!raw || typeof raw !== "object" || !raw.summary?.network || !raw.summary.contracts?.hub || !raw.summary.contracts.token) return undefined;
+  const events = (Array.isArray(raw.events) ? raw.events : []) as { data?: Record<string, unknown> }[];
+  const serving = events.find((e) => typeof e.data?.unitPrice === "string" && typeof e.data?.payTo === "string" && typeof e.data?.endpoint === "string")?.data;
+  const spoof = events.find((e) => e.data?.kind === "ens-refused")?.data;
+  if (!serving || typeof spoof?.offeredPayTo !== "string") return undefined;
+  const hex = (v: unknown) => v as `0x${string}`;
+  return {
+    genuine: {
+      scheme: "hashchain",
+      network: raw.summary.network,
+      amount: String(serving.unitPrice), // one unit per call
+      asset: hex(raw.summary.contracts.token),
+      payTo: hex(serving.payTo),
+      maxTimeoutSeconds: 60,
+      extra: { hub: hex(raw.summary.contracts.hub), unitPrice: String(serving.unitPrice), minUnits: 100, hash: "keccak256-tagged-v1", paymentFlow: "authorization" },
+    },
+    impostorPayTo: hex(spoof.offeredPayTo),
+    endpoint: String(serving.endpoint),
+    ensName: raw.summary.ens?.name,
+    recorded: raw.started,
+    source: LAST_RUN,
+  };
+}

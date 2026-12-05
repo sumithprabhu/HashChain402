@@ -1835,6 +1835,125 @@ td a {
   margin: 4px 0;
 }
 
+/* ------------------------------------------------------------------ ENS verify panel (/demo) */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.live-tag {
+  background: var(--good-soft);
+  color: var(--good);
+  font-family: var(--mono);
+}
+.ens-form {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 4px 0 6px;
+}
+.ens-input {
+  flex: 1 1 260px;
+  min-width: 0;
+  font: inherit;
+  font-family: var(--mono);
+  font-size: 0.92rem;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--text);
+}
+.ens-input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.ens-try {
+  margin: 0 0 12px;
+}
+.linkish {
+  font: inherit;
+  font-family: var(--mono);
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--link);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
+.ens-meta {
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+.ens-hex {
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+.ens-table td a {
+  white-space: normal;
+}
+.ens-sub {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.ens-table td:first-child {
+  white-space: nowrap;
+}
+.cell-ok {
+  color: var(--good);
+}
+.cell-bad {
+  color: var(--bad);
+  background: var(--bad-soft);
+}
+.cell-ok code,
+.cell-bad code {
+  color: inherit;
+}
+.ens-binding h3 {
+  margin: 20px 0 6px;
+  font-size: 1.05rem;
+}
+.ens-verdicts {
+  margin-top: 12px;
+}
+.verdict.ok {
+  border-color: var(--good);
+}
+.verdict.no {
+  border-color: var(--bad);
+}
+.verdict-line {
+  font-size: 1rem !important;
+}
+.good-text {
+  color: var(--good);
+}
+.bad-text {
+  color: var(--bad);
+}
+.ens-msg {
+  overflow-wrap: anywhere;
+}
+.ens-foot {
+  margin: 16px 0 0;
+  overflow-wrap: anywhere;
+}
+.ens-result .banner code {
+  overflow-wrap: anywhere;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

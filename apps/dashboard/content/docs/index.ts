@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import BuyerGuide from "./buyer";
 import Concepts from "./concepts";
+import EnsDoc from "./ens";
 import ContractsDoc from "./contracts";
 import Introduction from "./introduction";
 import PQVaultDoc from "./pqvault";
@@ -25,6 +26,7 @@ export const DOCS: DocPage[] = [
   { slug: "concepts", title: "Concepts", group: "Getting started", Body: Concepts, description: "Hash chain, channel, payment, claim, slice, grant and vault." },
   { slug: "seller", title: "Seller guide", group: "Guides", Body: SellerGuide, description: "The hashchain402() middleware, the channel store, the claim scheduler and chain adapters." },
   { slug: "buyer", title: "Agent guide", group: "Guides", Body: BuyerGuide, description: "paidFetch, budgets, funding sources, delegating a slice and reclaiming expired channels." },
+  { slug: "ens", title: "ENS seller names", group: "Guides", Body: EnsDoc, description: "Publish a seller's endpoint and payment terms under an ENS name; agents pay by name and refuse a 402 that pays anyone else." },
   { slug: "pqvault", title: "PQVault", group: "Guides", Body: PQVaultDoc, description: "The owner's hash-based key tree, slips, grants, revoke, withdraw and limits." },
   { slug: "tachi", title: "Tachi guide", group: "Guides", Body: TachiGuide, description: "Fund keys, deploy the contracts and run Hashchain402 on Tachi Signet." },
   { slug: "contracts", title: "Contracts", group: "Reference", Body: ContractsDoc, description: "ChannelHub and PQVault functions, events and errors, with Tachi Signet addresses." },

@@ -142,6 +142,15 @@ export default function Home() {
                 The seller checks each payment with keccak256 against state it holds, records it durably, then serves. The chain is only used to open, claim and reclaim.
               </p>
             </article>
+            <article className="bento-card span-3">
+              <span className="mono-label">Sellers by ENS name</span>
+              <h3>The agent pays a name, not whatever a 402 says.</h3>
+              <p className="muted">
+                A seller publishes its endpoint, ChannelHub, token and payTo under an ENS name (ENSIP-26, ENSIP-31, ENSIP-11). <code>paidFetch(&quot;riskdesk.hashchain402.eth&quot;)</code> resolves them and
+                refuses a 402 that pays anyone else, before a channel opens. The owner&apos;s grant allow-list is built from names too.{" "}
+                <Link href="/demo#ens">Resolve it live →</Link>
+              </p>
+            </article>
             <article className="bento-card span-3 dark">
               <span className="mono-label">Settles in {run?.paymentPathTxs ?? 2} transactions</span>
               <h3>Open once, claim once.</h3>
