@@ -1,5 +1,7 @@
 # Hashchain402
 
+Website and live demo: https://hashchain402.vercel.app
+
 An x402 payment scheme in which an AI agent pays for each HTTP call by revealing the next value of a keccak256 hash chain, so there is no signature per payment, and a capped budget can be handed to a sub-agent as a single hash.
 
 Built for ETHGlobal "Agentic Markets" (December 2026). Design and research notes: [docs/DESIGN.md](docs/DESIGN.md). Scheme spec: [spec/scheme_hashchain.md](spec/scheme_hashchain.md), [spec/scheme_hashchain_evm.md](spec/scheme_hashchain_evm.md). Security note: [SECURITY.md](SECURITY.md). AI usage: [AI_USAGE.md](AI_USAGE.md).
@@ -211,8 +213,8 @@ Batching many calls into few transactions is not new; `batch-settlement` and MPP
 ## Prize tracks
 
 - **Tachi — Best Agentic App on Bitcoin:** targeted. Contracts deployed on Tachi Signet; a live run with separate agent, sub-agent and seller roles, a hash-signed spending grant, an on-chain rejected action and one settlement claim (links above); Tachi adapters in `packages/tachi`.
-- **ENS — AI agents with ENSv2:** sellers are known by ENS names on Sepolia that publish their endpoint and payment terms; the agent refuses to pay a 402 that sends money anywhere else, and the owner's grant allow-list is built from names. See [ENS: seller names bind payments](#ens-seller-names-bind-payments).
-- **Hedera:** planned, not started. The viem adapter targets any standard EVM JSON-RPC, but nothing has been deployed to Hedera.
+- **ENS — AI agents with ENSv2:** sellers are known by ENS names on Sepolia that publish their endpoint and payment terms; the agent refuses to pay a 402 that sends money anywhere else, and the owner's grant allow-list is built from names. See [ENS: seller names bind payments](#ens-seller-names-bind-payments). Live check in the browser, no wallet needed: https://hashchain402.vercel.app/demo#ens
+- **Hedera:** not targeted. The viem adapter targets any standard EVM JSON-RPC, but nothing has been deployed to Hedera.
 
 ## AI usage
 
