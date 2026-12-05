@@ -13,5 +13,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["../core/src", "../protocol/src", "../seller/src", "../buyer/src", "../tachi/src"]
+  "include": ["../core/src", "../protocol/src", "../seller/src", "../buyer/src", "../tachi/src", "../ens/src"]
 }

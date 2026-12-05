@@ -13,8 +13,8 @@ import { build } from "esbuild";
 
 const pkgDir = path.resolve(import.meta.dirname, "..");
 const dist = path.join(pkgDir, "dist");
-const entries = ["index", "core", "protocol", "seller", "buyer", "tachi"];
-const inner = ["core", "protocol", "seller", "buyer", "tachi"];
+const entries = ["index", "core", "protocol", "seller", "buyer", "tachi", "ens"];
+const inner = ["core", "protocol", "seller", "buyer", "tachi", "ens"];
 
 fs.rmSync(dist, { recursive: true, force: true });
 

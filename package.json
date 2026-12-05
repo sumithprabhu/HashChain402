@@ -7,6 +7,7 @@
     "packages/protocol",
     "packages/seller",
     "packages/buyer",
+    "packages/ens",
     "packages/tachi",
     "packages/sdk",
     "examples/local-demo",
@@ -15,13 +16,15 @@
   ],
   "scripts": {
     "build:contracts": "cd contracts && forge build",
-    "test": "node --disable-warning=ExperimentalWarning --import tsx --test packages/core/test/*.test.ts packages/protocol/test/*.test.ts packages/seller/test/*.test.ts packages/buyer/test/*.test.ts",
+    "test": "node --disable-warning=ExperimentalWarning --import tsx --test packages/core/test/*.test.ts packages/protocol/test/*.test.ts packages/seller/test/*.test.ts packages/buyer/test/*.test.ts packages/ens/test/*.test.ts",
     "typecheck": "tsc -p tsconfig.json",
     "demo": "node --disable-warning=ExperimentalWarning --import tsx examples/local-demo/src/demo.ts",
     "dashboard": "npm run dev -w @hashchain402/dashboard",
     "demo:tachi": "node --disable-warning=ExperimentalWarning --import tsx examples/tachi-live/src/cli.ts",
     "quickstart": "node --disable-warning=ExperimentalWarning --conditions=hashchain402-source --import tsx examples/quickstart/src/quickstart.ts",
-    "build:sdk": "npm run build -w hashchain402"
+    "build:sdk": "npm run build -w hashchain402",
+    "ens:register": "node --disable-warning=ExperimentalWarning --import tsx examples/ens/src/register.ts",
+    "ens:resolve": "node --disable-warning=ExperimentalWarning --import tsx examples/ens/src/resolve.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
