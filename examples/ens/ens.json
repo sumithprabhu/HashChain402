@@ -1,0 +1,53 @@
+{
+  "network": "sepolia",
+  "owner": "0x516BADEA1C6081a7dd006be95ef0201Cd50586F1",
+  "parent": "hashchain402.eth",
+  "sellers": [
+    {
+      "name": "riskdesk.hashchain402.eth",
+      "payTo": "0xBB7Af8Fa15Ed5162809c05f20e5f9A0ca7440708",
+      "endpoint": "http://127.0.0.1:4020/signal/btc-risk"
+    }
+  ],
+  "resolver": "0xE49a4bC9050332A64A6805061D57ae961Bd62C50",
+  "subregistry": "0x2B7F20cDd91B41F81597ddAe99E5D0Fdd77e472B",
+  "expiry": 1827998916,
+  "txs": [
+    {
+      "step": "deploy PermissionedResolver (owned)",
+      "tx": "https://sepolia.etherscan.io/tx/0x6a311cc7e13cadbaf7608ac357a35d38e03b22aca5a08037b2aa007f2a04e289"
+    },
+    {
+      "step": "commit hashchain402.eth",
+      "tx": "https://sepolia.etherscan.io/tx/0x7cf36745543411ce9ab45ab2a97643450fc4b632089a30dde8b5491d9610fe5b"
+    },
+    {
+      "step": "mint 8.000021 MockUSDC (open test-token mint)",
+      "tx": "https://sepolia.etherscan.io/tx/0xbed343ddf7bca0b770c83349196a445afab6e6ca4016132a2f808c8968f8f02b"
+    },
+    {
+      "step": "approve ETHRegistrar for MockUSDC",
+      "tx": "https://sepolia.etherscan.io/tx/0xaf2af01c996a3f322f533cbb456aef91f2b288e510b5d6f51185ee4d3e12676a"
+    },
+    {
+      "step": "register hashchain402.eth (1 year, MockUSDC)",
+      "tx": "https://sepolia.etherscan.io/tx/0x05691e5c48267917e7afe6baf1279ae317e452fc309de28b8aab4515615da9b0"
+    },
+    {
+      "step": "deploy UserRegistry for hashchain402.eth",
+      "tx": "https://sepolia.etherscan.io/tx/0x3fb6891530f8a1bcf6e4c345e4a4ad435d20b06b1173a98b3be045205ff9a998"
+    },
+    {
+      "step": "set subregistry of hashchain402.eth",
+      "tx": "https://sepolia.etherscan.io/tx/0x546da8dc53bd8b462b31a0ea0a4a3be7e8e32ef76fb43491e19ace9eed97b03b"
+    },
+    {
+      "step": "register riskdesk.hashchain402.eth",
+      "tx": "https://sepolia.etherscan.io/tx/0x42ac49953e61792671045f8aa3cab16c1824a3b83022537db3b34dc7909f11f6"
+    },
+    {
+      "step": "set 10 records (resolver multicall)",
+      "tx": "https://sepolia.etherscan.io/tx/0xc5334f3aab47d5c5381c64974384a442a38df41da6f5a329d4285c00b4a54a85"
+    }
+  ]
+}
