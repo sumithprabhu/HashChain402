@@ -49,4 +49,30 @@ export function loadDeployment(): Deployment | undefined {
   return readJson("examples/tachi/deployment.json") as Deployment | undefined;
 }
 
-export const EXPLORER = "https://signet.tachibtcscan.com";
+export { EXPLORER } from "./site";
+
+/** The `summary` block of examples/tachi-live/last-run.json (the last real Tachi Signet run). */
+export interface RunSummary {
+  network: string;
+  chainId: number;
+  channelUnits: number;
+  ownerLeaf: number;
+  paidCalls: number;
+  agentCalls: number;
+  subAgentCalls: number;
+  refusedCalls: number;
+  onchainTxs: { step: string; tx: string; gas: number; status: number; ms: number; from: string }[];
+  paymentPathTxs: number;
+  perCallX402Txs: number;
+  unitsClaimed: number;
+  satsSpent: { total: number; relayer?: number; seller?: number; agent?: number };
+  httpMsPerCall: number;
+  wallMs: number;
+  started?: string;
+}
+
+export function loadRunSummary(): RunSummary | undefined {
+  const raw = readJson(LAST_RUN) as { summary?: RunSummary; started?: string } | undefined;
+  if (!raw || typeof raw !== "object" || !raw.summary || typeof raw.summary.paidCalls !== "number") return undefined;
+  return { ...raw.summary, started: raw.started };
+}
