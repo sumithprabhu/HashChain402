@@ -40,7 +40,7 @@ Updated from [docs/DESIGN.md](docs/DESIGN.md) section 10 to match the code.
 | **Slice token** | Handed to the sub-agent as JSON (base64url) | Pay indexes `fromIndex+1 … capIndex` on one channel | Anything beyond `capIndex`; it contains no key |
 | **Seller key** | Anvil dev key in the demo; `examples/tachi-live/.keys.json` in the live run; Tachi EVM key in the smoke test | Submit claims and `close` (claims can be sent by anyone, but always pay the seller) | Take more than proven units |
 
-**WOTS one-time rule.** Each leaf of the owner tree must sign exactly one message. `PQVault` refuses to execute a second slip with a used leaf (on-chain bitmap), but that does not protect the key: if the owner signs two different slips with the same leaf off-chain, an observer of both can forge further signatures for that leaf, and if neither was executed yet, can execute a forged one. The owner tool must therefore track used leaves itself. `examples/tachi/deploy.ts` and `examples/tachi-live` record `leavesUsed` in `examples/tachi/deployment.json` (leaves 0, 1 and 2 used so far); there is no general-purpose owner wallet that enforces this. A signed slip has no expiry of its own: anyone holding an unexecuted slip can relay it until its leaf is used.
+**WOTS one-time rule.** Each leaf of the owner tree must sign exactly one message. `PQVault` refuses to execute a second slip with a used leaf (on-chain bitmap), but that does not protect the key: if the owner signs two different slips with the same leaf off-chain, an observer of both can forge further signatures for that leaf, and if neither was executed yet, can execute a forged one. The owner tool must therefore track used leaves itself. `examples/tachi/deploy.ts` and `examples/tachi-live` record `leavesUsed` in `examples/tachi/deployment.json` (leaves 0 and 1 used so far on the current deployment); there is no general-purpose owner wallet that enforces this. Every slip carries a deadline (`expiry`): `execute` rejects it afterwards with `SlipExpired`, so a leaked, unexecuted slip goes stale.
 
 ## Spending controls
 
@@ -51,7 +51,7 @@ Updated from [docs/DESIGN.md](docs/DESIGN.md) section 10 to match the code.
 | Max deposit per seller, per day | Buyer SDK, local only | `BudgetPolicy` in `packages/buyer` |
 | Grant budget | Contract: each `openChannel` deducts its deposit; refunds credited back while the grant is live | `PQVault` |
 | Seller allow-list | Contract: Merkle proof of the seller address | `PQVault.openChannel` |
-| Grant expiry | Contract: no new channels after it | `PQVault.openChannel` |
+| Grant expiry | Contract: no new channels after it, and no channel may outlive it | `PQVault.openChannel` (`GrantExpired`, `ChannelOutlivesGrant`) |
 | Revoke | Contract: a WOTS-signed `Revoke` slip deletes the grant | `PQVault.execute` |
 | Channel expiry | Contract: claims stop and the buyer can reclaim at `expiry` | `ChannelHub` |
 | Slice cap | Mathematics: a slice holder cannot compute values beyond `capIndex` | Hash chain |
@@ -60,7 +60,7 @@ Updated from [docs/DESIGN.md](docs/DESIGN.md) section 10 to match the code.
 Gaps in these controls:
 
 - A revoke stops new channels but does not touch channels already open; those stay spendable until they are closed or expire.
-- `PQVault.openChannel` does not bound the channel's `expiry` by the grant's expiry, so an agent can lock part of its budget in a long-lived channel. Funds still return to the vault at expiry.
+- `PQVault.openChannel` rejects a channel that would expire after the grant (`ChannelOutlivesGrant`), so budget cannot be parked beyond the grant. A grant revoked early does not shorten channels already open; they run to their own expiry.
 - A `Grant` slip replaces any earlier grant for the same agent rather than adding to it.
 - The per-seller and per-day caps are enforced only by the buyer SDK, not on-chain.
 
