@@ -5,7 +5,8 @@ libs = ["lib"]
 solc_version = "0.8.28"
 evm_version = "cancun"   # Tachi runs Cancun rules, not Prague
 optimizer = true
-optimizer_runs = 10000
+optimizer_runs = 1       # size over runtime: Tachi caps a tx (incl. deploy) at 1M gas
+via_ir = true
 gas_reports = ["ChannelHub"]
 
 [fuzz]

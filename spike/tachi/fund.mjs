@@ -180,10 +180,11 @@ log(`L1 deposit confirmed at signet height ${state.l1Deposit.confirmedHeight}`);
 async function broadcastCached(hex) {
   return broadcastVtxoToTachiMempool(Buffer.from(hex, "hex"), { ...BROADCAST, treatDuplicateAsAccepted: true });
 }
+const DEPOSIT_FEE = 1n; // daemon rejects fee 0 with 'fee below minimum'
 if (!state.tachiDeposit) {
   const nonce = await getAccountNonce(userXOnly, { baseUrl: BASE });
-  const signed = await signTachiTx(buildTachiTxDeposit({ userXOnly, amountSats: BigInt(state.l1Deposit.amountSats), nonce }), userSigner);
-  state.tachiDeposit = { hex: encodeTachiTx(signed).toString("hex"), vtxoId: vtxoIdFromDeposit(signed).toString("hex"), amountSats: state.l1Deposit.amountSats };
+  const signed = await signTachiTx(buildTachiTxDeposit({ userXOnly, amountSats: BigInt(state.l1Deposit.amountSats) - DEPOSIT_FEE, nonce, feeSats: DEPOSIT_FEE }), userSigner);
+  state.tachiDeposit = { hex: encodeTachiTx(signed).toString("hex"), vtxoId: vtxoIdFromDeposit(signed).toString("hex"), amountSats: String(BigInt(state.l1Deposit.amountSats) - DEPOSIT_FEE) };
   save(); // cached BEFORE broadcast: retries resend these exact bytes
   await decodeAndShow("TxDeposit", signed);
 }

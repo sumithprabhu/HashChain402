@@ -1,0 +1,20 @@
+{
+  "network": "tachi-signet",
+  "chainId": 1413695561,
+  "deployer": "0xc5567b4af3dfd4ce319bc548295bad17f1b7c819",
+  "txs": {
+    "deployChannelHub": "https://signet.tachibtcscan.com/tx/70fc3d96856f977f801cd74cf6ed899555f75d02a00fa41a14c56b4b2b5bcaa0",
+    "deployMockUSD": "https://signet.tachibtcscan.com/tx/4e37505cd79c206565d7f0d6c1546ca27826a7a5f1b12b9fb7efbf415bbd14d6",
+    "deployPQVault": "https://signet.tachibtcscan.com/tx/5be3c52c75d3303983e83797eb48addc66c89527d0dccfb342ef15d0115ceaf2",
+    "mint": "https://signet.tachibtcscan.com/tx/0d6ce2bcc08e65e5ce9163fba6343599c62e30f013e5715c8bf4802372be9aa6",
+    "grant": "https://signet.tachibtcscan.com/tx/9e02e8c5ea04badb466411139589995b5d934030f15c95fa3990133fca195661"
+  },
+  "hub": "0xbfaf736313294b1b0f0389b2f01b4504db98f786",
+  "token": "0xd8e19b5628f827f20e3edcfbed47ddc9223d9f0f",
+  "vault": "0xc7b6f82902132bc194c1297ecbea143e5e4d9ca0",
+  "ownerRoot": "0x67157ecc3cc91d9c67201b6d05e8c7c9ad70c11b931a584d41f3a8299f149bc2",
+  "ownerTreeHeight": 6,
+  "leavesUsed": [
+    0
+  ]
+}
