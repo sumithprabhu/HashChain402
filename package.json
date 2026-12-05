@@ -7,6 +7,7 @@
     "packages/protocol",
     "packages/seller",
     "packages/buyer",
+    "packages/tachi",
     "examples/local-demo"
   ],
   "scripts": {

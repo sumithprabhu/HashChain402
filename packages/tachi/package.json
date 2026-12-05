@@ -1,0 +1,14 @@
+{
+  "name": "@hashchain402/tachi",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "src/index.ts",
+  "dependencies": {
+    "@hashchain402/core": "*",
+    "@hashchain402/protocol": "*",
+    "@noble/curves": "*",
+    "@tachibtc/tachi-sdk-ts": "^0.3.0",
+    "@tachibtc/taurus-vault-core": "*",
+    "viem": "*"
+  }
+}
