@@ -56,13 +56,13 @@ Chain ID 1413695561 (CAIP-2 `eip155:1413695561`). From [examples/tachi/deploymen
 
 | What | Address / transaction |
 |---|---|
-| `ChannelHub` | `0xbfaf736313294b1b0f0389b2f01b4504db98f786` — [deploy tx](https://signet.tachibtcscan.com/tx/70fc3d96856f977f801cd74cf6ed899555f75d02a00fa41a14c56b4b2b5bcaa0) |
-| `MockUSD` (test token, anyone can mint) | `0xd8e19b5628f827f20e3edcfbed47ddc9223d9f0f` — [deploy tx](https://signet.tachibtcscan.com/tx/4e37505cd79c206565d7f0d6c1546ca27826a7a5f1b12b9fb7efbf415bbd14d6) |
-| `PQVault` (owner tree height 6 = 64 one-time keys, root `0x67157ecc…9bc2`) | `0xc7b6f82902132bc194c1297ecbea143e5e4d9ca0` — [deploy tx](https://signet.tachibtcscan.com/tx/5be3c52c75d3303983e83797eb48addc66c89527d0dccfb342ef15d0115ceaf2) |
-| Mint 10 mUSD to the vault | [tx](https://signet.tachibtcscan.com/tx/0d6ce2bcc08e65e5ce9163fba6343599c62e30f013e5715c8bf4802372be9aa6) |
-| WOTS-signed grant (leaf 0) to the agent | [tx](https://signet.tachibtcscan.com/tx/9e02e8c5ea04badb466411139589995b5d934030f15c95fa3990133fca195661) |
-| Channel `0x8a6f5643…453b` opened through the vault | [tx](https://signet.tachibtcscan.com/tx/95b683cf44879c4c1b608120f99b325e4e8c989991b1af890fe8a6aa50125261) |
-| 120 off-chain payments settled in one claim | [tx](https://signet.tachibtcscan.com/tx/66a6215ff1741a7344f0f38decad289d1bc709d112523e43100d46872105382d) |
+| `ChannelHub` | `0xd8232d175930e0ddf72103eb8296afff58e586ac` — [deploy tx](https://signet.tachibtcscan.com/tx/b8c9d323133d937d0162e0dc6fcdc50fc9842e0d2158bf17b1fd090ce2ef95fe) |
+| `MockUSD` (test token, anyone can mint) | `0x561a05d34e611fc3648ce13c5e4c840b9f897b0e` — [deploy tx](https://signet.tachibtcscan.com/tx/551ac4f1a69454d74ea6bfc69938fb261f9f6ae07667e70f9507c6123c19675a) |
+| `PQVault` (owner tree height 6 = 64 one-time keys, root `0x65ff11fc…874c`) | `0x2558ca4823df700567ae032aba3824fe23eaeecc` — [deploy tx](https://signet.tachibtcscan.com/tx/812391f508f617e8708fb4dd6926880cbde78d350518d72ba093bdc7f8d4ab9c) |
+| Mint 10 mUSD to the vault | [tx](https://signet.tachibtcscan.com/tx/8a71aa14f310c49a257916698e271d6de7807cd442e7fab52314abaf51826b9a) |
+| WOTS-signed grant (leaf 0) to the agent | [tx](https://signet.tachibtcscan.com/tx/34c34b09ca10e7aa2c1cc1e06c64db0658d3bcc64ac387e4401c4ed3972c1330) |
+| Channel `0x8a6f5643…453b` opened through the vault | [tx](https://signet.tachibtcscan.com/tx/8094fec2e52624f576919e7a5e1b96caaab85cd34b92803076a62f0b94cf15a4) |
+| 120 off-chain payments settled in one claim | [tx](https://signet.tachibtcscan.com/tx/0f9d74069c8ab48717d8e8f701e71b2d918b16b714e15bb6dc382f109d7b28c7) |
 
 Deployer: `0xc5567b4af3dfd4ce319bc548295bad17f1b7c819`. The smoke test also sends a forged one-unit claim; it is rejected by the contract during simulation (`evmCall`) and never broadcast, because Tachi charges gas for reverted transactions. In this smoke test one key plays deployer, agent and seller.
 
@@ -70,13 +70,13 @@ Deployer: `0xc5567b4af3dfd4ce319bc548295bad17f1b7c819`. The smoke test also send
 
 | Step | Transaction | Gas on Tachi |
 |---|---|---|
-| Owner grant, WOTS leaf 2 of 64, relayed by a key with no authority | [tx](https://signet.tachibtcscan.com/tx/41d8b2fd069a3b3e61e817b23fb8fc5c0f5da986607bb521e45ca3a80b245630) | 209,466 |
-| Agent's first call gets a 402; it opens a 120-unit channel through the vault | [tx](https://signet.tachibtcscan.com/tx/3ede4af9a8d083543f2cd29ce6c0db1a3b839cdec34ce78f2b90945501b0dbd9) | 220,719 |
+| Owner grant, WOTS leaf 1 of 64, relayed by a key with no authority | [tx](https://signet.tachibtcscan.com/tx/85050fc76c595835ffa1cf075cd2fbc4a126d11a4a330c536c5a5b416f1b6d6e) | 278,687 |
+| Agent's first call gets a 402; it opens a 120-unit channel through the vault | [tx](https://signet.tachibtcscan.com/tx/d5a831cae599909fd20f30ed23b78f054290e549e9e819f09a4d1d4f1e51cf2a) | 237,841 |
 | 100 paid calls by the agent, 20 by a sub-agent from a slice token; sub-agent call 21 refused with 402 | none (off-chain) | 0 |
-| Rejected action: agent tries `openChannel` to a seller outside the allow-list; reverts `SellerNotAllowed` (broadcast on purpose, status 0) | [tx](https://signet.tachibtcscan.com/tx/8fa6c98e9efc48cd1a4584fea4643986ceefb328e5a0fd522815ba4f1c26a3de) | 28,399 |
-| Seller claims all 120 units in one transaction | [tx](https://signet.tachibtcscan.com/tx/10d4493b0990f36a48255206b0575b9fdeae96b89f32c8698ca48dd737dc437f) | 75,516 |
+| Rejected action: agent tries `openChannel` to a seller outside the allow-list; reverts `SellerNotAllowed` (broadcast on purpose, status 0) | [tx](https://signet.tachibtcscan.com/tx/51e98daedcf8808c882cf2a5dd142733804642ff1778fa25ea90214309045e24) | 28,409 |
+| Seller claims all 120 units in one transaction | [tx](https://signet.tachibtcscan.com/tx/fa2cba7643e43e4754268d89d650eed21c98f86ce720defad26b3a808ade9aa0) | 87,816 |
 
-Summary recorded by that run: 120 paid calls, 2 payment-path transactions (open, claim) instead of 120 for per-call x402, 536 sats of gas in total, about 1.3 ms per HTTP call on localhost.
+Summary recorded by that run: 120 paid calls, 2 payment-path transactions (open, claim) instead of 120 for per-call x402, 634 sats of gas in total, about 1.3 ms per HTTP call on localhost.
 
 ## What the agent does on its own, and what is mocked
 
@@ -141,7 +141,7 @@ The live run creates separate agent and seller keys in `examples/tachi-live/.key
 | `spec/` | x402 scheme spec (`hashchain`) and EVM binding |
 | `docs/DESIGN.md` | Research, design and build plan written before the code |
 
-`apps/dashboard` was being built in parallel when this README was written and is not described here; see `git log` for its state.
+`apps/dashboard` is the demo page (Next.js). It replays the last real Tachi run from `examples/tachi-live/last-run.json` and lists the live contracts. Its **Run live on Tachi** button calls `/api/run`, which runs `runLiveDemo` against Tachi Signet and streams the events; it needs the Tachi keys (env vars `TACHI_KEY`, `TACHI_OWNER_SEED`, `TACHI_SELLER_KEY`, `TACHI_AGENT_KEY`, or the git-ignored key files), allows one run at a time with a 60 s cool-down, and falls back to replay when keys are missing. Run it with `npm run dashboard`.
 
 ## How it compares
 

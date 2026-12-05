@@ -1,6 +1,6 @@
 {
-  "started": "2026-12-05T06:53:17.065Z",
-  "finished": "2026-12-05T06:53:40.081Z",
+  "started": "2026-12-05T06:59:17.481Z",
+  "finished": "2026-12-05T06:59:41.845Z",
   "options": {
     "rejectedAction": true
   },
@@ -8,9 +8,9 @@
     "network": "eip155:1413695561",
     "chainId": 1413695561,
     "contracts": {
-      "hub": "0xbfaf736313294b1b0f0389b2f01b4504db98f786",
-      "token": "0xd8e19b5628f827f20e3edcfbed47ddc9223d9f0f",
-      "vault": "0xc7b6f82902132bc194c1297ecbea143e5e4d9ca0"
+      "hub": "0xd8232d175930e0ddf72103eb8296afff58e586ac",
+      "token": "0x561a05d34e611fc3648ce13c5e4c840b9f897b0e",
+      "vault": "0x2558ca4823df700567ae032aba3824fe23eaeecc"
     },
     "addresses": {
       "relayer": "0xc5567b4af3dfd4ce319bc548295bad17f1b7c819",
@@ -18,10 +18,10 @@
       "agent": "0x651eb98723c5fb8c45a1d2e39647fa1e56f7494d",
       "unlistedSeller": "0x000000000000000000000000000000000000dEaD"
     },
-    "endpoint": "http://127.0.0.1:59090/signal/btc-risk",
-    "channelId": "0x48422476591ff2a2c96fed544f18d802e0d5ae17fcdb4f5652e0c5f7d4352418",
+    "endpoint": "http://127.0.0.1:60966/signal/btc-risk",
+    "channelId": "0x6d3756251d8aea49c8274e2bc237fc4f8f6a3babdffb9bb0cbdc74e016f1dc7d",
     "channelUnits": 120,
-    "ownerLeaf": 2,
+    "ownerLeaf": 1,
     "paidCalls": 120,
     "agentCalls": 100,
     "subAgentCalls": 20,
@@ -29,68 +29,68 @@
     "onchainTxs": [
       {
         "step": "owner grant (PQVault.execute, WOTS-signed, relayed)",
-        "tx": "https://signet.tachibtcscan.com/tx/41d8b2fd069a3b3e61e817b23fb8fc5c0f5da986607bb521e45ca3a80b245630",
-        "gas": 209466,
+        "tx": "https://signet.tachibtcscan.com/tx/85050fc76c595835ffa1cf075cd2fbc4a126d11a4a330c536c5a5b416f1b6d6e",
+        "gas": 278687,
         "status": 1,
-        "ms": 2257,
+        "ms": 4012,
         "from": "0xc5567b4af3dfd4ce319bc548295bad17f1b7c819"
       },
       {
         "step": "channel open via PQVault.openChannel (120 units)",
-        "tx": "https://signet.tachibtcscan.com/tx/3ede4af9a8d083543f2cd29ce6c0db1a3b839cdec34ce78f2b90945501b0dbd9",
-        "gas": 220719,
+        "tx": "https://signet.tachibtcscan.com/tx/d5a831cae599909fd20f30ed23b78f054290e549e9e819f09a4d1d4f1e51cf2a",
+        "gas": 237841,
         "status": 1,
-        "ms": 4011,
+        "ms": 2478,
         "from": "0x651eb98723c5fb8c45a1d2e39647fa1e56f7494d"
       },
       {
         "step": "REJECTED: agent openChannel to unlisted seller (SellerNotAllowed)",
-        "tx": "https://signet.tachibtcscan.com/tx/8fa6c98e9efc48cd1a4584fea4643986ceefb328e5a0fd522815ba4f1c26a3de",
-        "gas": 28399,
+        "tx": "https://signet.tachibtcscan.com/tx/51e98daedcf8808c882cf2a5dd142733804642ff1778fa25ea90214309045e24",
+        "gas": 28409,
         "status": 0,
-        "ms": 4004,
+        "ms": 4087,
         "from": "0x651eb98723c5fb8c45a1d2e39647fa1e56f7494d"
       },
       {
         "step": "seller claim of 120 units (manual)",
-        "tx": "https://signet.tachibtcscan.com/tx/10d4493b0990f36a48255206b0575b9fdeae96b89f32c8698ca48dd737dc437f",
-        "gas": 75516,
+        "tx": "https://signet.tachibtcscan.com/tx/fa2cba7643e43e4754268d89d650eed21c98f86ce720defad26b3a808ade9aa0",
+        "gas": 87816,
         "status": 1,
-        "ms": 4007,
+        "ms": 4222,
         "from": "0xbb7af8fa15ed5162809c05f20e5f9a0ca7440708"
       }
     ],
     "paymentPathTxs": 2,
     "perCallX402Txs": 120,
     "unitsClaimed": 120,
-    "sellerTokenBalance": "24000",
+    "sellerTokenBalance": "12000",
     "sellerTokenEarned": "12000",
     "satsSpent": {
-      "total": 536,
-      "relayer": 210,
-      "seller": 76,
-      "agent": 250
+      "total": 634,
+      "relayer": 279,
+      "seller": 88,
+      "agent": 267
     },
     "httpMsPerCall": 1.3,
-    "wallMs": 23010
+    "wallMs": 24358
   },
   "events": [
     {
-      "t": "2026-12-05T06:53:17.080Z",
+      "t": "2026-12-05T06:59:17.496Z",
       "type": "setup",
-      "msg": "Tachi Signet (chain 1413695561); hub 0xbfaf7363… vault 0xc7b6f829… mUSD 0xd8e19b56…",
+      "msg": "Tachi Signet (chain 1413695561); hub 0xd8232d17… vault 0x2558ca48… mUSD 0x561a05d3…",
       "data": {
         "network": "eip155:1413695561",
         "rpc": "https://rpc-signet.tachibtc.com",
-        "hub": "0xbfaf736313294b1b0f0389b2f01b4504db98f786",
-        "token": "0xd8e19b5628f827f20e3edcfbed47ddc9223d9f0f",
-        "vault": "0xc7b6f82902132bc194c1297ecbea143e5e4d9ca0",
-        "ownerRoot": "0x67157ecc3cc91d9c67201b6d05e8c7c9ad70c11b931a584d41f3a8299f149bc2",
+        "hub": "0xd8232d175930e0ddf72103eb8296afff58e586ac",
+        "token": "0x561a05d34e611fc3648ce13c5e4c840b9f897b0e",
+        "vault": "0x2558ca4823df700567ae032aba3824fe23eaeecc",
+        "ownerRoot": "0x65ff11fc10c87e842a21e3e89e71036de66e5c66a0044bd4985a1aed1170874c",
         "ownerTreeHeight": 6
       }
     },
     {
-      "t": "2026-12-05T06:53:17.080Z",
+      "t": "2026-12-05T06:59:17.497Z",
       "type": "setup",
       "msg": "keys: relayer 0xc5567b4a…, seller 0xbb7af8fa…, agent 0x651eb987…",
       "data": {
@@ -101,109 +101,109 @@
       }
     },
     {
-      "t": "2026-12-05T06:53:19.618Z",
+      "t": "2026-12-05T06:59:20.297Z",
       "type": "setup",
-      "msg": "balances (sats): relayer 434021, seller 29907, agent 29750",
+      "msg": "balances (sats): relayer 431393, seller 29831, agent 29500",
       "data": {
         "balancesSats": {
-          "relayer": 434021,
-          "seller": 29907,
-          "agent": 29750
+          "relayer": 431393,
+          "seller": 29831,
+          "agent": 29500
         }
       }
     },
     {
-      "t": "2026-12-05T06:53:23.647Z",
+      "t": "2026-12-05T06:59:26.055Z",
       "type": "grant",
-      "msg": "owner granted agent 50000 mUSD units, allow-list = [seller]; one-time hash-based key leaf 2 of 64",
-      "tx": "https://signet.tachibtcscan.com/tx/41d8b2fd069a3b3e61e817b23fb8fc5c0f5da986607bb521e45ca3a80b245630",
-      "gas": 209466,
+      "msg": "owner granted agent 50000 mUSD units, allow-list = [seller]; one-time hash-based key leaf 1 of 64",
+      "tx": "https://signet.tachibtcscan.com/tx/85050fc76c595835ffa1cf075cd2fbc4a126d11a4a330c536c5a5b416f1b6d6e",
+      "gas": 278687,
       "data": {
-        "leaf": 2,
+        "leaf": 1,
         "agent": "0x651eb98723c5fb8c45a1d2e39647fa1e56f7494d",
         "budget": "50000",
         "sellerRoot": "0x6ed7da8829eaaf58a14603fcf69c6471cba28b52488b5164a1e54fac01df50f0",
         "allowedSellers": [
           "0xbb7af8fa15ed5162809c05f20e5f9a0ca7440708"
         ],
-        "expiry": 1796540000,
+        "expiry": 1796540361,
         "signatureWords": 67,
-        "ms": 2257
+        "ms": 4012
       }
     },
     {
-      "t": "2026-12-05T06:53:23.912Z",
+      "t": "2026-12-05T06:59:26.355Z",
       "type": "setup",
-      "msg": "seller serving http://127.0.0.1:59090/signal/btc-risk at 100 mUSD units per call (scheme hashchain, eip155:1413695561)",
+      "msg": "seller serving http://127.0.0.1:60966/signal/btc-risk at 100 mUSD units per call (scheme hashchain, eip155:1413695561)",
       "data": {
-        "endpoint": "http://127.0.0.1:59090/signal/btc-risk",
+        "endpoint": "http://127.0.0.1:60966/signal/btc-risk",
         "unitPrice": "100",
         "payTo": "0xbb7af8fa15ed5162809c05f20e5f9a0ca7440708",
-        "sellerTokenBalance": "12000"
+        "sellerTokenBalance": "0"
       }
     },
     {
-      "t": "2026-12-05T06:53:28.696Z",
+      "t": "2026-12-05T06:59:29.847Z",
       "type": "open",
       "msg": "first call got HTTP 402 → agent opened one channel for 120 units (deposit 12000 mUSD units) through the vault",
-      "tx": "https://signet.tachibtcscan.com/tx/3ede4af9a8d083543f2cd29ce6c0db1a3b839cdec34ce78f2b90945501b0dbd9",
-      "gas": 220719,
+      "tx": "https://signet.tachibtcscan.com/tx/d5a831cae599909fd20f30ed23b78f054290e549e9e819f09a4d1d4f1e51cf2a",
+      "gas": 237841,
       "data": {
-        "channelId": "0x48422476591ff2a2c96fed544f18d802e0d5ae17fcdb4f5652e0c5f7d4352418",
+        "channelId": "0x6d3756251d8aea49c8274e2bc237fc4f8f6a3babdffb9bb0cbdc74e016f1dc7d",
         "units": 120,
         "deposit": "12000",
         "seller": "0xbb7af8fa15ed5162809c05f20e5f9a0ca7440708",
-        "buyer": "0xc7b6f82902132bc194c1297ecbea143e5e4d9ca0",
-        "ms": 4011
+        "buyer": "0x2558ca4823df700567ae032aba3824fe23eaeecc",
+        "ms": 2478
       }
     },
     {
-      "t": "2026-12-05T06:53:28.995Z",
+      "t": "2026-12-05T06:59:30.146Z",
       "type": "pay",
-      "msg": "agent paid calls 1-10 (10 preimages, 0 txs) in 5082 ms",
+      "msg": "agent paid calls 1-10 (10 preimages, 0 txs) in 3790 ms",
       "data": {
         "from": 1,
         "to": 10,
         "count": 10,
         "paidTotal": 10,
-        "ms": 5082,
+        "ms": 3790,
         "index": 10,
         "remainingUnits": 110,
         "includesOpen": true
       }
     },
     {
-      "t": "2026-12-05T06:53:29.011Z",
+      "t": "2026-12-05T06:59:30.164Z",
       "type": "pay",
-      "msg": "agent paid calls 11-20 (10 preimages, 0 txs) in 16 ms",
+      "msg": "agent paid calls 11-20 (10 preimages, 0 txs) in 19 ms",
       "data": {
         "from": 11,
         "to": 20,
         "count": 10,
         "paidTotal": 20,
-        "ms": 16,
+        "ms": 19,
         "index": 20,
         "remainingUnits": 100,
         "includesOpen": false
       }
     },
     {
-      "t": "2026-12-05T06:53:29.025Z",
+      "t": "2026-12-05T06:59:30.178Z",
       "type": "pay",
-      "msg": "agent paid calls 21-30 (10 preimages, 0 txs) in 13 ms",
+      "msg": "agent paid calls 21-30 (10 preimages, 0 txs) in 14 ms",
       "data": {
         "from": 21,
         "to": 30,
         "count": 10,
         "paidTotal": 30,
-        "ms": 13,
+        "ms": 14,
         "index": 30,
         "remainingUnits": 90,
         "includesOpen": false
       }
     },
     {
-      "t": "2026-12-05T06:53:29.037Z",
+      "t": "2026-12-05T06:59:30.190Z",
       "type": "pay",
       "msg": "agent paid calls 31-40 (10 preimages, 0 txs) in 12 ms",
       "data": {
@@ -218,7 +218,7 @@
       }
     },
     {
-      "t": "2026-12-05T06:53:29.047Z",
+      "t": "2026-12-05T06:59:30.200Z",
       "type": "pay",
       "msg": "agent paid calls 41-50 (10 preimages, 0 txs) in 10 ms",
       "data": {
@@ -233,22 +233,22 @@
       }
     },
     {
-      "t": "2026-12-05T06:53:29.057Z",
+      "t": "2026-12-05T06:59:30.209Z",
       "type": "pay",
-      "msg": "agent paid calls 51-60 (10 preimages, 0 txs) in 10 ms",
+      "msg": "agent paid calls 51-60 (10 preimages, 0 txs) in 9 ms",
       "data": {
         "from": 51,
         "to": 60,
         "count": 10,
         "paidTotal": 60,
-        "ms": 10,
+        "ms": 9,
         "index": 60,
         "remainingUnits": 60,
         "includesOpen": false
       }
     },
     {
-      "t": "2026-12-05T06:53:29.066Z",
+      "t": "2026-12-05T06:59:30.218Z",
       "type": "pay",
       "msg": "agent paid calls 61-70 (10 preimages, 0 txs) in 9 ms",
       "data": {
@@ -263,7 +263,7 @@
       }
     },
     {
-      "t": "2026-12-05T06:53:29.073Z",
+      "t": "2026-12-05T06:59:30.226Z",
       "type": "pay",
       "msg": "agent paid calls 71-80 (10 preimages, 0 txs) in 8 ms",
       "data": {
@@ -278,22 +278,22 @@
       }
     },
     {
-      "t": "2026-12-05T06:53:29.081Z",
+      "t": "2026-12-05T06:59:30.233Z",
       "type": "pay",
-      "msg": "agent paid calls 81-90 (10 preimages, 0 txs) in 8 ms",
+      "msg": "agent paid calls 81-90 (10 preimages, 0 txs) in 7 ms",
       "data": {
         "from": 81,
         "to": 90,
         "count": 10,
         "paidTotal": 90,
-        "ms": 8,
+        "ms": 7,
         "index": 90,
         "remainingUnits": 30,
         "includesOpen": false
       }
     },
     {
-      "t": "2026-12-05T06:53:29.088Z",
+      "t": "2026-12-05T06:59:30.239Z",
       "type": "pay",
       "msg": "agent paid calls 91-100 (10 preimages, 0 txs) in 6 ms",
       "data": {
@@ -308,7 +308,7 @@
       }
     },
     {
-      "t": "2026-12-05T06:53:29.088Z",
+      "t": "2026-12-05T06:59:30.240Z",
       "type": "slice",
       "msg": "agent delegated 20 units (indexes 101..120) to a sub-agent as a 690-char token, no keys inside",
       "data": {
@@ -319,16 +319,16 @@
       }
     },
     {
-      "t": "2026-12-05T06:53:29.099Z",
+      "t": "2026-12-05T06:59:30.252Z",
       "type": "slice",
-      "msg": "sub-agent paid 20 calls from the slice in 11 ms",
+      "msg": "sub-agent paid 20 calls from the slice in 12 ms",
       "data": {
         "paid": 20,
-        "ms": 11
+        "ms": 12
       }
     },
     {
-      "t": "2026-12-05T06:53:29.099Z",
+      "t": "2026-12-05T06:59:30.252Z",
       "type": "refused",
       "msg": "sub-agent call 21 → HTTP 402: slice exhausted, it cannot compute the preimage for index 121",
       "data": {
@@ -339,45 +339,45 @@
       }
     },
     {
-      "t": "2026-12-05T06:53:34.081Z",
+      "t": "2026-12-05T06:59:35.271Z",
       "type": "rejected",
       "msg": "vault refused the agent: openChannel to a seller outside the owner's allow-list reverted on-chain (SellerNotAllowed); gas charged, no funds moved",
-      "tx": "https://signet.tachibtcscan.com/tx/8fa6c98e9efc48cd1a4584fea4643986ceefb328e5a0fd522815ba4f1c26a3de",
-      "gas": 28399,
+      "tx": "https://signet.tachibtcscan.com/tx/51e98daedcf8808c882cf2a5dd142733804642ff1778fa25ea90214309045e24",
+      "gas": 28409,
       "data": {
         "status": 0,
         "reason": "SellerNotAllowed",
         "seller": "0x000000000000000000000000000000000000dEaD",
         "agent": "0x651eb98723c5fb8c45a1d2e39647fa1e56f7494d",
-        "ms": 4004
+        "ms": 4087
       }
     },
     {
-      "t": "2026-12-05T06:53:38.833Z",
+      "t": "2026-12-05T06:59:40.560Z",
       "type": "claim",
       "msg": "seller claimed 120 units in one tx (end of run) → index 120",
-      "tx": "https://signet.tachibtcscan.com/tx/10d4493b0990f36a48255206b0575b9fdeae96b89f32c8698ca48dd737dc437f",
-      "gas": 75516,
+      "tx": "https://signet.tachibtcscan.com/tx/fa2cba7643e43e4754268d89d650eed21c98f86ce720defad26b3a808ade9aa0",
+      "gas": 87816,
       "data": {
-        "channelId": "0x48422476591ff2a2c96fed544f18d802e0d5ae17fcdb4f5652e0c5f7d4352418",
+        "channelId": "0x6d3756251d8aea49c8274e2bc237fc4f8f6a3babdffb9bb0cbdc74e016f1dc7d",
         "steps": 120,
         "toIndex": 120,
         "reason": "manual",
         "amount": "12000",
-        "ms": 4007
+        "ms": 4222
       }
     },
     {
-      "t": "2026-12-05T06:53:40.076Z",
+      "t": "2026-12-05T06:59:41.840Z",
       "type": "summary",
-      "msg": "120 paid calls (agent 100, sub-agent 20), 1 refused; 2 payment txs vs 120 for per-call x402; seller claimed 120 units = 12000 mUSD units; 536 sats of gas; 23.0 s",
+      "msg": "120 paid calls (agent 100, sub-agent 20), 1 refused; 2 payment txs vs 120 for per-call x402; seller claimed 120 units = 12000 mUSD units; 634 sats of gas; 24.4 s",
       "data": {
         "network": "eip155:1413695561",
         "chainId": 1413695561,
         "contracts": {
-          "hub": "0xbfaf736313294b1b0f0389b2f01b4504db98f786",
-          "token": "0xd8e19b5628f827f20e3edcfbed47ddc9223d9f0f",
-          "vault": "0xc7b6f82902132bc194c1297ecbea143e5e4d9ca0"
+          "hub": "0xd8232d175930e0ddf72103eb8296afff58e586ac",
+          "token": "0x561a05d34e611fc3648ce13c5e4c840b9f897b0e",
+          "vault": "0x2558ca4823df700567ae032aba3824fe23eaeecc"
         },
         "addresses": {
           "relayer": "0xc5567b4af3dfd4ce319bc548295bad17f1b7c819",
@@ -385,10 +385,10 @@
           "agent": "0x651eb98723c5fb8c45a1d2e39647fa1e56f7494d",
           "unlistedSeller": "0x000000000000000000000000000000000000dEaD"
         },
-        "endpoint": "http://127.0.0.1:59090/signal/btc-risk",
-        "channelId": "0x48422476591ff2a2c96fed544f18d802e0d5ae17fcdb4f5652e0c5f7d4352418",
+        "endpoint": "http://127.0.0.1:60966/signal/btc-risk",
+        "channelId": "0x6d3756251d8aea49c8274e2bc237fc4f8f6a3babdffb9bb0cbdc74e016f1dc7d",
         "channelUnits": 120,
-        "ownerLeaf": 2,
+        "ownerLeaf": 1,
         "paidCalls": 120,
         "agentCalls": 100,
         "subAgentCalls": 20,
@@ -396,50 +396,50 @@
         "onchainTxs": [
           {
             "step": "owner grant (PQVault.execute, WOTS-signed, relayed)",
-            "tx": "https://signet.tachibtcscan.com/tx/41d8b2fd069a3b3e61e817b23fb8fc5c0f5da986607bb521e45ca3a80b245630",
-            "gas": 209466,
+            "tx": "https://signet.tachibtcscan.com/tx/85050fc76c595835ffa1cf075cd2fbc4a126d11a4a330c536c5a5b416f1b6d6e",
+            "gas": 278687,
             "status": 1,
-            "ms": 2257,
+            "ms": 4012,
             "from": "0xc5567b4af3dfd4ce319bc548295bad17f1b7c819"
           },
           {
             "step": "channel open via PQVault.openChannel (120 units)",
-            "tx": "https://signet.tachibtcscan.com/tx/3ede4af9a8d083543f2cd29ce6c0db1a3b839cdec34ce78f2b90945501b0dbd9",
-            "gas": 220719,
+            "tx": "https://signet.tachibtcscan.com/tx/d5a831cae599909fd20f30ed23b78f054290e549e9e819f09a4d1d4f1e51cf2a",
+            "gas": 237841,
             "status": 1,
-            "ms": 4011,
+            "ms": 2478,
             "from": "0x651eb98723c5fb8c45a1d2e39647fa1e56f7494d"
           },
           {
             "step": "REJECTED: agent openChannel to unlisted seller (SellerNotAllowed)",
-            "tx": "https://signet.tachibtcscan.com/tx/8fa6c98e9efc48cd1a4584fea4643986ceefb328e5a0fd522815ba4f1c26a3de",
-            "gas": 28399,
+            "tx": "https://signet.tachibtcscan.com/tx/51e98daedcf8808c882cf2a5dd142733804642ff1778fa25ea90214309045e24",
+            "gas": 28409,
             "status": 0,
-            "ms": 4004,
+            "ms": 4087,
             "from": "0x651eb98723c5fb8c45a1d2e39647fa1e56f7494d"
           },
           {
             "step": "seller claim of 120 units (manual)",
-            "tx": "https://signet.tachibtcscan.com/tx/10d4493b0990f36a48255206b0575b9fdeae96b89f32c8698ca48dd737dc437f",
-            "gas": 75516,
+            "tx": "https://signet.tachibtcscan.com/tx/fa2cba7643e43e4754268d89d650eed21c98f86ce720defad26b3a808ade9aa0",
+            "gas": 87816,
             "status": 1,
-            "ms": 4007,
+            "ms": 4222,
             "from": "0xbb7af8fa15ed5162809c05f20e5f9a0ca7440708"
           }
         ],
         "paymentPathTxs": 2,
         "perCallX402Txs": 120,
         "unitsClaimed": 120,
-        "sellerTokenBalance": "24000",
+        "sellerTokenBalance": "12000",
         "sellerTokenEarned": "12000",
         "satsSpent": {
-          "total": 536,
-          "relayer": 210,
-          "seller": 76,
-          "agent": 250
+          "total": 634,
+          "relayer": 279,
+          "seller": 88,
+          "agent": 267
         },
         "httpMsPerCall": 1.3,
-        "wallMs": 23010
+        "wallMs": 24358
       }
     }
   ]

@@ -18,15 +18,15 @@ Reference implementation: [`contracts/src/ChannelHub.sol`](../contracts/src/Chan
 | Local anvil | `eip155:31337` | Used by the demo and tests |
 | Any EVM with Cancun rules and ERC-20s | `eip155:<chainId>` | Works with the viem adapter; not deployed elsewhere |
 
-The Tachi chain ID was confirmed on the live network: a channel opened on Tachi Signet stores a tag computed from `block.chainid`, and a claim built off-chain with chain ID 1413695561 in the tag succeeded ([claim tx](https://signet.tachibtcscan.com/tx/66a6215ff1741a7344f0f38decad289d1bc709d112523e43100d46872105382d)).
+The Tachi chain ID was confirmed on the live network: a channel opened on Tachi Signet stores a tag computed from `block.chainid`, and a claim built off-chain with chain ID 1413695561 in the tag succeeded ([claim tx](https://signet.tachibtcscan.com/tx/0f9d74069c8ab48717d8e8f701e71b2d918b16b714e15bb6dc382f109d7b28c7)).
 
 ### Tachi Signet deployment
 
 | Contract | Address |
 |---|---|
-| `ChannelHub` | `0xbfaf736313294b1b0f0389b2f01b4504db98f786` |
-| `MockUSD` (6 decimals, unrestricted mint) | `0xd8e19b5628f827f20e3edcfbed47ddc9223d9f0f` |
-| `PQVault` (optional funding source, see below) | `0xc7b6f82902132bc194c1297ecbea143e5e4d9ca0` |
+| `ChannelHub` | `0xd8232d175930e0ddf72103eb8296afff58e586ac` |
+| `MockUSD` (6 decimals, unrestricted mint) | `0x561a05d34e611fc3648ce13c5e4c840b9f897b0e` |
+| `PQVault` (optional funding source, see below) | `0x2558ca4823df700567ae032aba3824fe23eaeecc` |
 
 Tachi specifics that affect implementers: transactions are built and Schnorr-signed with `@tachibtc/tachi-sdk-ts` (no `eth_*` JSON-RPC); gas is paid in sats from VTXOs; the per-transaction gas cap is 1,000,000; contracts cannot hold native value (hence ERC-20 only); a reverted transaction is still charged, so clients SHOULD simulate with `evmCall` before broadcasting and MUST check the receipt status rather than the broadcast result. The public RPC rate-limits `evmCall` (about 60 per minute in our experience), so sellers SHOULD cache channel reads.
 
@@ -115,11 +115,11 @@ event Closed(bytes32 indexed channelId, uint256 refunded, bool byBuyer);
   "scheme": "hashchain",
   "network": "eip155:1413695561",
   "amount": "100",
-  "asset": "0xd8e19b5628f827f20e3edcfbed47ddc9223d9f0f",
+  "asset": "0x561a05d34e611fc3648ce13c5e4c840b9f897b0e",
   "payTo": "0x<seller>",
   "maxTimeoutSeconds": 60,
   "extra": {
-    "hub": "0xbfaf736313294b1b0f0389b2f01b4504db98f786",
+    "hub": "0xd8232d175930e0ddf72103eb8296afff58e586ac",
     "unitPrice": "100",
     "minUnits": 100,
     "hash": "keccak256-tagged-v1",
@@ -187,14 +187,14 @@ From `forge test --gas-report`:
 | `claim` (max in tests) | 497,528 |
 | `close` (max in tests) | 109,315 |
 | `reclaim` (max in tests) | 65,731 |
-| `PQVault` deployment | 930,184 (4,437 bytes) |
+| `PQVault` deployment | 946,425 (4,437 bytes; Tachi receipt, after adding slip deadlines) |
 | `PQVault.execute` (Grant; WOTS verify + Merkle proof of height 3) | 230,888 measured in `test_GasExecuteGrant`; 292,627 max in the gas report |
 | `PQVault.openChannel` (max in tests, includes `ChannelHub.open`) | 238,328 |
 | `MockUSD` deployment | 345,459 |
 
 The via-IR build with `optimizer_runs = 1` was adopted so both deployments fit under Tachi's 1,000,000 gas per-transaction cap.
 
-Gas reported by Tachi Signet receipts in the live run ([examples/tachi-live/last-run.json](../examples/tachi-live/last-run.json)): `PQVault.execute` (Grant, tree height 6) 209,466; `PQVault.openChannel` (120 units) 220,719; `claim` of 120 steps 75,516; a reverted `openChannel` (`SellerNotAllowed`) 28,399. These are whole-transaction figures under Tachi's schedule and are not directly comparable with the Foundry numbers above.
+Gas reported by Tachi Signet receipts in the live run ([examples/tachi-live/last-run.json](../examples/tachi-live/last-run.json)): `PQVault.execute` (Grant, tree height 6) 278,687; `PQVault.openChannel` (120 units) 237,841; `claim` of 120 steps 87,816; a reverted `openChannel` (`SellerNotAllowed`) 28,409. These are whole-transaction figures under Tachi's schedule and are not directly comparable with the Foundry numbers above.
 
 ---
 

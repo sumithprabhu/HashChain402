@@ -3,20 +3,19 @@
   "chainId": 1413695561,
   "deployer": "0xc5567b4af3dfd4ce319bc548295bad17f1b7c819",
   "txs": {
-    "deployChannelHub": "https://signet.tachibtcscan.com/tx/70fc3d96856f977f801cd74cf6ed899555f75d02a00fa41a14c56b4b2b5bcaa0",
-    "deployMockUSD": "https://signet.tachibtcscan.com/tx/4e37505cd79c206565d7f0d6c1546ca27826a7a5f1b12b9fb7efbf415bbd14d6",
-    "deployPQVault": "https://signet.tachibtcscan.com/tx/5be3c52c75d3303983e83797eb48addc66c89527d0dccfb342ef15d0115ceaf2",
-    "mint": "https://signet.tachibtcscan.com/tx/0d6ce2bcc08e65e5ce9163fba6343599c62e30f013e5715c8bf4802372be9aa6",
-    "grant": "https://signet.tachibtcscan.com/tx/9e02e8c5ea04badb466411139589995b5d934030f15c95fa3990133fca195661"
+    "deployChannelHub": "https://signet.tachibtcscan.com/tx/b8c9d323133d937d0162e0dc6fcdc50fc9842e0d2158bf17b1fd090ce2ef95fe",
+    "deployMockUSD": "https://signet.tachibtcscan.com/tx/551ac4f1a69454d74ea6bfc69938fb261f9f6ae07667e70f9507c6123c19675a",
+    "deployPQVault": "https://signet.tachibtcscan.com/tx/812391f508f617e8708fb4dd6926880cbde78d350518d72ba093bdc7f8d4ab9c",
+    "mint": "https://signet.tachibtcscan.com/tx/8a71aa14f310c49a257916698e271d6de7807cd442e7fab52314abaf51826b9a",
+    "grant": "https://signet.tachibtcscan.com/tx/34c34b09ca10e7aa2c1cc1e06c64db0658d3bcc64ac387e4401c4ed3972c1330"
   },
-  "hub": "0xbfaf736313294b1b0f0389b2f01b4504db98f786",
-  "token": "0xd8e19b5628f827f20e3edcfbed47ddc9223d9f0f",
-  "vault": "0xc7b6f82902132bc194c1297ecbea143e5e4d9ca0",
-  "ownerRoot": "0x67157ecc3cc91d9c67201b6d05e8c7c9ad70c11b931a584d41f3a8299f149bc2",
+  "hub": "0xd8232d175930e0ddf72103eb8296afff58e586ac",
+  "token": "0x561a05d34e611fc3648ce13c5e4c840b9f897b0e",
+  "vault": "0x2558ca4823df700567ae032aba3824fe23eaeecc",
+  "ownerRoot": "0x65ff11fc10c87e842a21e3e89e71036de66e5c66a0044bd4985a1aed1170874c",
   "ownerTreeHeight": 6,
   "leavesUsed": [
     0,
-    1,
-    2
+    1
   ]
 }

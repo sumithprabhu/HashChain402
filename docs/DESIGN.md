@@ -403,7 +403,7 @@ Steps 1, 2 and 6's dashboard shell can run in parallel from the start; steps 4 a
 
 Added after the build, 2026-12-05. The code is authoritative; these are the real deviations from the plan above.
 
-- **Contract build:** via-IR with `optimizer_runs = 1`. The first build exceeded Tachi's 1,000,000 gas per-transaction cap at deployment (Tachi charges per byte of code). Measured deployment gas: `ChannelHub` 759,595, `PQVault` 930,184 (`forge test --gas-report`).
+- **Contract build:** via-IR with `optimizer_runs = 1`. The first build exceeded Tachi's 1,000,000 gas per-transaction cap at deployment (Tachi charges per byte of code). Measured deployment gas: `ChannelHub` 759,595, `PQVault` 946,425 (after adding slip deadlines) (`forge test --gas-report`).
 - **Gas, measured:** `claim` uses about 110 gas per hash step; 449,130 gas at 4,000 steps, so `MAX_STEPS_PER_CLAIM = 4000` was kept. A WOTS-signed `PQVault.execute(Grant)` uses 230,888 gas in its test (estimate above was about 222k).
 - **`close(channelId, preimage, steps)`** instead of `close(channelId)`: the seller can make a final claim in the same transaction. The `Channel` struct gained a `closed` flag and was reordered for packing.
 - **Separate `protocol` package** (`packages/protocol`) for the x402 wire types, header codec, error codes, generated ABIs and an in-memory hub, shared by seller and buyer. The design had wire encoding inside `core`.
