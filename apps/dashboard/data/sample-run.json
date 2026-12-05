@@ -1,0 +1,165 @@
+{
+  "sample": true,
+  "note": "SAMPLE, not a recorded run. Assembled by hand from the real Tachi Signet transactions in examples/tachi/deployment.json and examples/tachi/smoke-result.json (deploy, grant, open, claim of 120 units, forged claim rejected in simulation). Timestamps, the split of the 120 off-chain payments into batches, and the sub-agent slice are illustrative. Used only when examples/tachi-live/last-run.json is absent.",
+  "events": [
+    {
+      "t": "2026-01-01T00:00:00.000Z",
+      "type": "setup",
+      "msg": "ChannelHub deployed on Tachi Signet",
+      "tx": "https://signet.tachibtcscan.com/tx/70fc3d96856f977f801cd74cf6ed899555f75d02a00fa41a14c56b4b2b5bcaa0",
+      "data": {
+        "address": "0xbfaf736313294b1b0f0389b2f01b4504db98f786"
+      }
+    },
+    {
+      "t": "2026-01-01T00:00:04.000Z",
+      "type": "setup",
+      "msg": "MockUSD (test ERC-20) deployed",
+      "tx": "https://signet.tachibtcscan.com/tx/4e37505cd79c206565d7f0d6c1546ca27826a7a5f1b12b9fb7efbf415bbd14d6",
+      "data": {
+        "address": "0xd8e19b5628f827f20e3edcfbed47ddc9223d9f0f"
+      }
+    },
+    {
+      "t": "2026-01-01T00:00:08.000Z",
+      "type": "setup",
+      "msg": "PQVault deployed; owner key = Merkle root of 64 WOTS one-time keys",
+      "tx": "https://signet.tachibtcscan.com/tx/5be3c52c75d3303983e83797eb48addc66c89527d0dccfb342ef15d0115ceaf2",
+      "data": {
+        "address": "0xc7b6f82902132bc194c1297ecbea143e5e4d9ca0",
+        "ownerRoot": "0x67157ecc3cc91d9c67201b6d05e8c7c9ad70c11b931a584d41f3a8299f149bc2",
+        "ownerTreeHeight": 6
+      }
+    },
+    {
+      "t": "2026-01-01T00:00:12.000Z",
+      "type": "setup",
+      "msg": "Vault funded with test mUSD",
+      "tx": "https://signet.tachibtcscan.com/tx/0d6ce2bcc08e65e5ce9163fba6343599c62e30f013e5715c8bf4802372be9aa6"
+    },
+    {
+      "t": "2026-01-01T00:00:17.000Z",
+      "type": "grant",
+      "msg": "Owner grants the agent a budget, signed with a hash-based one-time key (WOTS leaf 0)",
+      "tx": "https://signet.tachibtcscan.com/tx/9e02e8c5ea04badb466411139589995b5d934030f15c95fa3990133fca195661",
+      "data": {
+        "leaf": 0
+      }
+    },
+    {
+      "t": "2026-01-01T00:00:23.000Z",
+      "type": "open",
+      "msg": "Agent opens a 200-unit channel through its PQVault grant",
+      "tx": "https://signet.tachibtcscan.com/tx/95b683cf44879c4c1b608120f99b325e4e8c989991b1af890fe8a6aa50125261",
+      "data": {
+        "channelId": "0x8a6f56436d29813c9f120d88e77c9fdf4fc90eebcbe71252cf4618839cfd453b",
+        "units": 200
+      }
+    },
+    {
+      "t": "2026-01-01T00:00:24.000Z",
+      "type": "pay",
+      "msg": "agent paid calls 1-30 (30 preimages, 0 txs)",
+      "data": {
+        "from": 1,
+        "to": 30,
+        "count": 30,
+        "paidTotal": 30,
+        "ms": 90
+      }
+    },
+    {
+      "t": "2026-01-01T00:00:25.000Z",
+      "type": "pay",
+      "msg": "agent paid calls 31-60 (30 preimages, 0 txs)",
+      "data": {
+        "from": 31,
+        "to": 60,
+        "count": 30,
+        "paidTotal": 60,
+        "ms": 90
+      }
+    },
+    {
+      "t": "2026-01-01T00:00:26.000Z",
+      "type": "pay",
+      "msg": "agent paid calls 61-90 (30 preimages, 0 txs)",
+      "data": {
+        "from": 61,
+        "to": 90,
+        "count": 30,
+        "paidTotal": 90,
+        "ms": 90
+      }
+    },
+    {
+      "t": "2026-01-01T00:00:27.000Z",
+      "type": "slice",
+      "msg": "agent delegated 30 units to a sub-agent as one hash value, no keys inside",
+      "data": {
+        "units": 30
+      }
+    },
+    {
+      "t": "2026-01-01T00:00:28.000Z",
+      "type": "slice",
+      "msg": "sub-agent paid 30 calls from the slice",
+      "data": {
+        "paid": 30,
+        "ms": 90
+      }
+    },
+    {
+      "t": "2026-01-01T00:00:28.500Z",
+      "type": "refused",
+      "msg": "sub-agent call 31 refused with HTTP 402: slice exhausted, it cannot compute the next preimage",
+      "data": {
+        "call": 31,
+        "status": 402
+      }
+    },
+    {
+      "t": "2026-01-01T00:00:33.500Z",
+      "type": "claim",
+      "msg": "seller claimed 120 units in one tx",
+      "tx": "https://signet.tachibtcscan.com/tx/66a6215ff1741a7344f0f38decad289d1bc709d112523e43100d46872105382d",
+      "data": {
+        "steps": 120
+      }
+    },
+    {
+      "t": "2026-01-01T00:00:36.500Z",
+      "type": "rejected",
+      "msg": "Forged claim for one more unit rejected by ChannelHub (caught in simulation, never broadcast)",
+      "data": {
+        "units": 1
+      }
+    },
+    {
+      "t": "2026-01-01T00:00:37.500Z",
+      "type": "summary",
+      "msg": "120 paid calls settled with 2 payment-path transactions (per-call x402 would need 120)",
+      "data": {
+        "paidCalls": 120,
+        "refusedCalls": 1,
+        "paymentPathTxs": 2,
+        "onchainTxs": [
+          {
+            "step": "owner grant",
+            "tx": "https://signet.tachibtcscan.com/tx/9e02e8c5ea04badb466411139589995b5d934030f15c95fa3990133fca195661"
+          },
+          {
+            "step": "channel open",
+            "tx": "https://signet.tachibtcscan.com/tx/95b683cf44879c4c1b608120f99b325e4e8c989991b1af890fe8a6aa50125261"
+          },
+          {
+            "step": "seller claim of 120 units",
+            "tx": "https://signet.tachibtcscan.com/tx/66a6215ff1741a7344f0f38decad289d1bc709d112523e43100d46872105382d"
+          }
+        ],
+        "perCallX402Txs": 120,
+        "unitsClaimed": 120
+      }
+    }
+  ]
+}
