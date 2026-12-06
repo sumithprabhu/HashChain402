@@ -1,6 +1,6 @@
 # Hashchain402
 
-Website and live demo: https://hashchain402.vercel.app
+Website and live demo: https://hashchain402.vercel.app · Demo video (3 min): https://youtu.be/YlRtVGLpxnM
 
 An x402 payment scheme in which an AI agent pays for each HTTP call by revealing the next value of a keccak256 hash chain, so there is no signature per payment, and a capped budget can be handed to a sub-agent as a single hash.
 

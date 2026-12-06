@@ -11,7 +11,7 @@ export const repoTree = (p: string) => `${REPO_URL}/tree/main/${p}`;
  * Demo video. Leave empty to show the "coming soon" placeholder.
  * Accepts a YouTube watch/share/embed URL or a direct video file URL (.mp4, .webm).
  */
-export const DEMO_VIDEO_URL = "";
+export const DEMO_VIDEO_URL = "https://youtu.be/YlRtVGLpxnM";
 
 export const EXPLORER = "https://signet.tachibtcscan.com";
 
