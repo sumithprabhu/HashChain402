@@ -258,9 +258,8 @@ export default function Home() {
               A middleware for sellers, <em>a fetch for agents.</em>
             </h2>
             <p className="muted">
-              Not a hosted service: you install the SDK and point it at the contracts. Sellers add one middleware to a route; agents swap <code>fetch</code> for <code>paidFetch</code>. The npm package{" "}
-              <code>hashchain402</code> is not published yet; until it is, install from the repository (see the{" "}
-              <Link href="/docs/quickstart">Quickstart</Link>).
+              Not a hosted service: you install the SDK and point it at the contracts. Sellers add one middleware to a route; agents swap <code>fetch</code> for <code>paidFetch</code>. Install it with{" "}
+              <code>npm install hashchain402</code> (see the <Link href="/docs/quickstart">Quickstart</Link>).
             </p>
           </div>
           <div className="code-grid">

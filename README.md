@@ -14,7 +14,7 @@ Hashchain402 is a protocol, delivered as an SDK and contracts. It is not a hoste
 |---|---|---|
 | Protocol | The `hashchain` x402 scheme, written in the x402 spec format | [spec/](spec/) |
 | Contracts | `ChannelHub` (hash-chain channels) and `PQVault` (budgets granted by a hash-based, post-quantum owner key), live on Tachi Signet | [contracts/](contracts/) |
-| SDK | npm package `hashchain402`: `hashchain402/seller` (middleware), `hashchain402/buyer` (`paidFetch`, `delegate`), `hashchain402/tachi`, `/core`, `/protocol`. Not on npm yet; build it from [packages/sdk](packages/sdk) | [packages/sdk/README.md](packages/sdk/README.md), [API.md](packages/sdk/API.md) |
+| SDK | npm package `hashchain402`: `hashchain402/seller` (middleware), `hashchain402/buyer` (`paidFetch`, `delegate`), `hashchain402/tachi`, `/core`, `/protocol`. On npm: `npm install hashchain402` ([npmjs.com/package/hashchain402](https://www.npmjs.com/package/hashchain402)) | [packages/sdk/README.md](packages/sdk/README.md), [API.md](packages/sdk/API.md) |
 | Website | Landing page, live demo (`/demo`) and SDK docs (`/docs`) | [apps/dashboard](apps/dashboard) |
 
 ## The problem

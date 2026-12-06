@@ -42,14 +42,12 @@ npm run demo                    # spawns anvil on a free port, runs the demo, st
       </p>
 
       <H2 id="install">Install the SDK</H2>
-      <Callout kind="warn" title="Not on npm yet">
-        <p>
-          The package <code>hashchain402</code> is not published to npm yet. Once it is, this will work:
-        </p>
-        <CodeBlock lang="sh" code={INSTALL} />
-        <p>Until then, build and pack it from the repository and install the tarball:</p>
-        <CodeBlock lang="sh" code={INSTALL_FROM_REPO} />
-      </Callout>
+      <p>
+        The package is on npm as <a href="https://www.npmjs.com/package/hashchain402">hashchain402</a>:
+      </p>
+      <CodeBlock lang="sh" code={INSTALL} />
+      <p>To build it from the repository instead, pack it and install the tarball:</p>
+      <CodeBlock lang="sh" code={INSTALL_FROM_REPO} />
       <p>
         <code>viem</code> is a required peer dependency; <code>hono</code> is only needed by sellers. <code>hashchain402/tachi</code> also needs the optional peers <code>@tachibtc/tachi-sdk-ts</code>,{" "}
         <code>@tachibtc/taurus-vault-core</code> and <code>@noble/curves</code>; <code>/seller</code> and <code>/buyer</code> never load them.
