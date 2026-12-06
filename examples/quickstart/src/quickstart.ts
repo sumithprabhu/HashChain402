@@ -6,7 +6,7 @@
  *   RPC_URL=http://127.0.0.1:8545 npm run quickstart     # or against an anvil you started
  *   CONTRACTS_OUT=/path/to/contracts/out node quickstart.ts   # outside the repo (forge build output)
  */
-import { spawn, type ChildProcess } from "node:child_process";
+import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import fs from "node:fs";
 import net from "node:net";
 import path from "node:path";
@@ -58,7 +58,10 @@ const publicClient = createPublicClient({ chain: foundry, transport, pollingInte
 const walletOf = (account: typeof deployer) => createWalletClient({ account, chain: foundry, transport, pollingInterval: 50 });
 
 async function deploy(name: string): Promise<Address> {
-  const a = JSON.parse(fs.readFileSync(path.join(OUT, `${name}.sol`, `${name}.json`), "utf8")) as { abi: Abi; bytecode: { object: Hex } };
+  const file = path.join(OUT, `${name}.sol`, `${name}.json`);
+  // Fresh clone: build the contracts once (needs Foundry), as `npm run demo` does.
+  if (!fs.existsSync(file) && !process.env.CONTRACTS_OUT) execFileSync("forge", ["build"], { cwd: path.resolve(OUT, ".."), stdio: "inherit" });
+  const a = JSON.parse(fs.readFileSync(file, "utf8")) as { abi: Abi; bytecode: { object: Hex } };
   const hash = await walletOf(deployer).deployContract({ abi: a.abi, bytecode: a.bytecode.object });
   return (await publicClient.waitForTransactionReceipt({ hash })).contractAddress!;
 }
